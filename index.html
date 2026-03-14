@@ -1,154 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CTF writeups, reverse engineering, binary exploitation and malware analysis notes by f4zzie.">
-  <meta name="author" content="f4zzie">
-  <title>f4zzie &mdash; Hacking Articles</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body class="dark">
-
-  <!-- Scroll progress -->
-  <div id="progress"></div>
-
-  <!-- Skip link -->
-  <a href="#main" class="skip-link">Skip to content</a>
-
-  <!-- Header -->
-  <header id="site-header">
-    <div class="hdr-inner">
-      <a href="/" class="site-brand" onclick="goHome(); return false;">
-        <i class="fas fa-terminal"></i>
-        <span>HACKING ARTICLES</span>
-      </a>
-      <nav id="main-nav">
-        <a href="#" onclick="goHome(); return false;">Home</a>
-        <a href="#" onclick="showAbout(); return false;">Whoami</a>
-        <a href="#" onclick="showAll(); return false;">Blog</a>
-        <a href="#" onclick="showCategory('HTB'); return false;">HackTheBox</a>
-        <a href="#" onclick="showCategory('RE'); return false;">RE</a>
-        <a href="#" onclick="showCategory('MALWARE'); return false;">Malware</a>
-      </nav>
-      <div class="hdr-right">
-        <button id="search-btn" class="hdr-btn" aria-label="Search">
-          <i class="fas fa-magnifying-glass"></i>
-        </button>
-        <button id="theme-btn" class="hdr-btn" aria-label="Toggle theme">
-          <i class="fas fa-circle-half-stroke"></i>
-        </button>
-        <button id="hamburger" class="hdr-btn hamburger" aria-label="Menu" aria-expanded="false">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Search modal -->
-  <div id="search-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Search">
-    <div class="search-bg" onclick="closeSearch()"></div>
-    <div class="search-dialog">
-      <div class="search-row">
-        <i class="fas fa-magnifying-glass"></i>
-        <input id="search-input" type="text" placeholder="Search writeups..." autocomplete="off" spellcheck="false">
-        <span class="esc-key">ESC</span>
-      </div>
-      <div id="search-out"></div>
-    </div>
-  </div>
-
-  <!-- Main -->
-  <main id="main">
-
-    <!-- Home view -->
-    <div id="home-view">
-
-      <!-- Author -->
-      <section id="author-section">
-        <div class="wrap">
-          <div class="author-avatar">f4z</div>
-          <p class="wave-emoji">&#x1F44B;</p>
-          <h1 class="author-name">f4zzie</h1>
-          <p class="author-roles">Security Researcher &middot; Reverse Engineer &middot; CTF Player &middot; Malware Analyst</p>
-          <div class="author-socials">
-            <a href="https://github.com/f4zzie" target="_blank" rel="noopener">
-              <i class="fab fa-github"></i> GitHub
-            </a>
-            <a href="https://twitter.com/_lazerguard" target="_blank" rel="noopener">
-              <i class="fab fa-x-twitter"></i> Twitter
-            </a>
-            <a href="mailto:f4zzie@proton.me">
-              <i class="fas fa-envelope"></i> Email
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- Category groups -->
-      <section id="groups-section">
-        <div class="wrap" id="groups"></div>
-      </section>
-
-    </div><!-- /home-view -->
-
-    <!-- Dynamic page content -->
-    <div id="page-view" class="hidden"></div>
-
-  </main>
-
-  <!-- Footer -->
-  <footer id="site-footer">
-    <div class="wrap footer-grid">
-      <div class="f-brand">
-        <p class="f-name"><i class="fas fa-terminal"></i> HACKING ARTICLES</p>
-        <p class="f-tagline">Learn. Hack. Document. Repeat.</p>
-        <div class="f-socials">
-          <a href="https://github.com/f4zzie" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
-          <a href="https://twitter.com/_lazerguard" target="_blank" rel="noopener" aria-label="Twitter"><i class="fab fa-x-twitter"></i></a>
-        </div>
-      </div>
-      <div class="f-col">
-        <p class="f-col-heading">CONTENT</p>
-        <a href="#" onclick="showAll(); return false;">Blog</a>
-        <a href="#" onclick="showCategory('RE'); return false;">Reverse Engineering</a>
-        <a href="#" onclick="showCategory('MALWARE'); return false;">Malware Analysis</a>
-        <a href="#" onclick="showCategory('RESOURCES'); return false;">Resources</a>
-      </div>
-      <div class="f-col">
-        <p class="f-col-heading">PLATFORMS</p>
-        <a href="#" onclick="showCategory('HTB'); return false;">HackTheBox</a>
-        <a href="#" onclick="showCategory('THM'); return false;">TryHackMe</a>
-        <a href="#" onclick="showCategory('CYBERSTUDENTS'); return false;">CyberStudents</a>
-      </div>
-      <div class="f-col">
-        <p class="f-col-heading">SITE</p>
-        <a href="#" onclick="goHome(); return false;">Home</a>
-        <a href="#" onclick="showAbout(); return false;">Whoami</a>
-        <a href="https://github.com/f4zzie/MyNotes" target="_blank" rel="noopener">Source</a>
-      </div>
-    </div>
-    <div class="wrap footer-bottom">
-      <span>Crafted by <a href="https://github.com/f4zzie" target="_blank" rel="noopener">f4zzie</a></span>
-      <span>&copy; 2026 Hacking Articles</span>
-    </div>
-  </footer>
-
-  <button id="back-top" class="hidden" aria-label="Back to top">
-    <i class="fas fa-arrow-up"></i>
-  </button>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-nasm.min.js"></script>
-  <script src="script.js"></script>
-</body>
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/MyNotes/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="f4zzie — Malware Addict | Cybersecurity Portfolio — Reverse Engineering, Exploit Development, Threat Intelligence" />
+    <meta name="author" content="f4zzie" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@400;700&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <title>f4zzie — Malware Addict</title>
+    <script type="module" crossorigin src="/MyNotes/assets/index-CJadtJz0.js"></script>
+    <link rel="stylesheet" crossorigin href="/MyNotes/assets/index-CJeUxBqc.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>
