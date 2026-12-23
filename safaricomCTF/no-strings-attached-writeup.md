@@ -130,7 +130,7 @@ grep -rE "safctf\{[^}]*\}" safctfapp/
 ```
 Output:
 ```
-safctfapp/app/src/main/res/values/archive.xml:  <string name="archive_auth_token">safctf{94f40cc66658c67503a859cf383c7622}</string>
+safctfapp/app/src/main/res/values/archive.xml:  <string name="archive_auth_token">safctf{REDACTED}</string>
 ```
 **What this means:** the flag was sitting in that out-of-place `archive.xml` the whole time, as a leftover string named `archive_auth_token`.
 
@@ -142,7 +142,7 @@ cat safctfapp/app/src/main/res/values/archive.xml
 ```
 Output:
 ```
-<resources><string name="archive_auth_token">safctf{94f40cc66658c67503a859cf383c7622}</string></resources>
+<resources><string name="archive_auth_token">safctf{REDACTED}</string></resources>
 ```
 
 ---
@@ -152,7 +152,7 @@ Output:
 The flag is the value of the `archive_auth_token` string in **`safctfapp/app/src/main/res/values/archive.xml`**:
 
 ```
-safctf{94f40cc66658c67503a859cf383c7622}
+safctf{REDACTED}
 ```
 
 For this challenge, that string **is** the flag — paste it straight into the scoreboard. (Unlike some other challenges in this event, there is no second "submit this to an API" step here.)

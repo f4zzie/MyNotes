@@ -3,7 +3,8 @@ title: "HTB — Facts Writeup"
 description: "HackTheBox Facts machine writeup covering Camaleon CMS privilege escalation, MinIO credential discovery, SSH key recovery, and sudo-based root escalation."
 category: "HTB Writeup"
 tags: ["hackthebox", "writeup"]
-published: true
+# Unpublished until the machine is confirmed retired (HTB forbids writeups of active machines).
+published: false
 ---
 # HTB — Facts Writeup
 

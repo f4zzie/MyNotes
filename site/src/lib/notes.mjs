@@ -51,6 +51,26 @@ export async function getWriteupNotes() {
   return (await getArchiveNotes()).filter((n) => !isFieldManual(n));
 }
 
+// Single source of truth for every count shown on the site. All figures come from the
+// published archive (frontmatter `published` not false); "featured" is the subset that is
+// explicitly promoted with `status: official`.
+export async function getSiteStats() {
+  const archive = await getArchiveNotes();
+  const fieldManual = archive.filter(isFieldManual);
+  return {
+    published: archive.length,
+    writeups: archive.length - fieldManual.length,
+    fieldManual: fieldManual.length,
+    featured: archive.filter((n) => n.data.status === "official").length,
+    categories: new Set(archive.map((n) => n.data.category)).size,
+    tags: new Set(archive.flatMap((n) => n.data.tags || [])).size,
+  };
+}
+
+export function plural(count, one, many = `${one}s`) {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
 // Official notes are promoted explicitly in frontmatter with status: official.
 // Only the curated homepage uses this subset.
 export async function getNotes() {

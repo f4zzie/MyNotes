@@ -1,11 +1,11 @@
 ---
 title: "Trinity — PerfectRootCTF Writeup"
-description: "Flag: r00t{h4st4dbr04dc4ststr1pl3th3fun}"
+description: "Flag: r00t{REDACTED}"
 category: "CTF Writeup"
 tags: ["ctf", "writeup", "perfectroot"]
 published: true
 ---
-**Flag:** `r00t{h4st4d_br04dc4sts_tr1pl3_th3_fun}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 
@@ -133,7 +133,7 @@ print(flag.decode())
 Output:
 
 ```
-r00t{h4st4d_br04dc4sts_tr1pl3_th3_fun}
+r00t{REDACTED}
 ```
 
 Verified against all three public keys: `pow(m, 3, N_A) == c_A`,

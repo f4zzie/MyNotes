@@ -214,7 +214,7 @@ curl -sS -b "session=<forged>" http://TARGET/audit-export
 **Output (shape):** an export/report that includes the flag among the audit records:
 
 ```
-safctf{ef30111b835006ade7f00a9a4526d453}
+safctf{REDACTED}
 ```
 
 [SCREENSHOT: the audit export containing the flag]
@@ -226,7 +226,7 @@ safctf{ef30111b835006ade7f00a9a4526d453}
 ## 6. CAPTURING THE FLAG
 
 ```
-safctf{ef30111b835006ade7f00a9a4526d453}
+safctf{REDACTED}
 ```
 
 Chain: **LDAP filter injection (`*` and `)(...` payloads) → enumerate/escalate to `admin` → establish the `admin` session identity → `/audit-export` → flag.**

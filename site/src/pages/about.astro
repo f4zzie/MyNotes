@@ -1,10 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import { SITE } from "../lib/site.mjs";
-import { getArchiveNotes, groupByCategory } from "../lib/notes.mjs";
+import { getSiteStats } from "../lib/notes.mjs";
 
-const notes = await getArchiveNotes();
-const byCat = groupByCategory(notes);
+const stats = await getSiteStats();
 
 const focusAreas = [
   { title: "Malware Static Analysis", desc: "Hashing, strings, PE headers, Windows APIs, and process-injection patterns." },
@@ -29,7 +28,6 @@ const jsonLd = [{
 ---
 <Base
   seo={{ title: "About", description: "About f4zzie — a cybersecurity researcher focused on malware analysis, reverse engineering, binary exploitation, and CTF challenges.", jsonLd }}
-  footer={{ noteCount: notes.length, categoryCount: byCat.size }}
 >
   <section class="section">
     <div class="container grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr]">
@@ -47,14 +45,16 @@ const jsonLd = [{
           </p>
         </div>
         <div class="mt-8 grid grid-cols-3 gap-3">
-          <div class="mini-stat"><strong>{notes.length}</strong><span>notes</span></div>
-          <div class="mini-stat"><strong>{byCat.size}</strong><span>tracks</span></div>
+          <div class="mini-stat"><strong>{stats.writeups}</strong><span>writeups</span></div>
+          <div class="mini-stat"><strong>{stats.fieldManual}</strong><span>field-manual pages</span></div>
+          <div class="mini-stat"><strong>{stats.categories}</strong><span>categories</span></div>
         </div>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href={SITE.github} target="_blank" rel="noreferrer me" class="btn btn-outline">GitHub</a>
           <a href={SITE.x} target="_blank" rel="noreferrer me" class="btn btn-outline">X / Twitter</a>
           <a href="/notes" class="btn btn-primary">Field manual</a>
           <a href="/writeups" class="btn btn-outline">Browse writeups</a>
+          <a href="/projects" class="btn btn-outline">Projects</a>
         </div>
       </div>
     </div>

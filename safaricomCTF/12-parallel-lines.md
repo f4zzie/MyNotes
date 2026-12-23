@@ -186,7 +186,7 @@ PY
 Expected output:
 
 ```
-b'Collection receipt: safctf{0983d7d0-b930-468f-ac25-ecc6feecc856}'
+b'Collection receipt: safctf{REDACTED}'
 ```
 
 **What to look for:** readable English plus a `safctf{...}` value. That is the
@@ -206,13 +206,13 @@ printable ASCII.
 ```bash
 curl -s -X POST http://54.72.82.22:8430/submit \
   -H 'Content-Type: application/json' \
-  -d '{"answer":"safctf{0983d7d0-b930-468f-ac25-ecc6feecc856}"}'
+  -d '{"answer":"safctf{REDACTED}"}'
 ```
 
 Expected output:
 
 ```json
-{"message":"safctf{8d6447b3f694f59efef1f015f58d04a7}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
 **What to look for:** `"ok":true` and a *new* `safctf{...}` in `message`. That is the
@@ -249,9 +249,9 @@ print("C (unshuffle)  ", score(bytes(b[i] ^ ks2[i]       for i in range(len(b)))
 Two values matter here:
 
 - The **internal answer** from `export-b.bin`:
-  `safctf{0983d7d0-b930-468f-ac25-ecc6feecc856}`
+  `safctf{REDACTED}`
 - The **real flag** returned by `/submit`:
-  `safctf{8d6447b3f694f59efef1f015f58d04a7}`
+  `safctf{REDACTED}`
 
 Submit the second one.
 
@@ -305,8 +305,8 @@ Real-world lessons: this is the flaw behind WEP, reused one-time pads, and many
 - `spool_order` is a permutation; undo it with `real[P[i]] = shuffled[i]`.
 - Save to your cheatsheet:
   `python3 -c "import sys;m=open('memo.txt','rb').read();a=open('export-a.bin','rb').read();print(bytes(x^y for x,y in zip(m,a)).hex())"`
-- **Internal answer:** `safctf{0983d7d0-b930-468f-ac25-ecc6feecc856}`
-- **Flag:** `safctf{8d6447b3f694f59efef1f015f58d04a7}`
+- **Internal answer:** `safctf{REDACTED}`
+- **Flag:** `safctf{REDACTED}`
 
 You just broke a stream cipher by spotting a reused keystream — that is a genuinely
 professional instinct. Keep going.

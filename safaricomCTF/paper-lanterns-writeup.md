@@ -235,13 +235,13 @@ curl -s -X POST http://54.72.82.22:8480/submit \
 The server replies to our POST with JSON, and the flag is sitting right in the `message` field:
 
 ```json
-{"message":"safctf{38309964a77c499b1ec234c401f68fe1}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
 **Flag:**
 
 ```
-safctf{38309964a77c499b1ec234c401f68fe1}
+safctf{REDACTED}
 ```
 
 That is it — the ref code was the "collection receipt," and submitting the correct one makes the

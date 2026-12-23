@@ -7,7 +7,7 @@ published: true
 ---
 **Challenge:** Labyrinth (crypto/misc reverse engineering, VM-based crackme)
 **File:** `labyrinth.zip` → `labyrinth` (ELF 64-bit x86-64, statically linked, stripped, 8864 bytes)
-**Flag:** `r00t{z3_4nd_p4t13nc3_b34t_mb4!!}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 
@@ -202,13 +202,13 @@ for ip in range(32):
 Result:
 
 ```
-r00t{z3_4nd_p4t13nc3_b34t_mb4!!}
+r00t{REDACTED}
 ```
 
 Verification — feed the flag to the real binary:
 
 ```
-$ printf 'r00t{z3_4nd_p4t13nc3_b34t_mb4!!}' | ./labyrinth
+$ printf 'r00t{REDACTED}' | ./labyrinth
 [labyrinth] thread: You found the exit.     (exit code 0)
 ```
 
@@ -217,7 +217,7 @@ $ printf 'r00t{z3_4nd_p4t13nc3_b34t_mb4!!}' | ./labyrinth
 ## 7. Flag
 
 ```
-r00t{z3_4nd_p4t13nc3_b34t_mb4!!}
+r00t{REDACTED}
 ```
 
 ---

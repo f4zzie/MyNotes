@@ -8,6 +8,7 @@ import { isFieldManualId, tagListings } from "../src/lib/publish.mjs";
 import { normalizeSearch } from "../src/lib/search.mjs";
 import { checkLinks, htmlFiles, resolvePage } from "./check-links.mjs";
 import { baseline, loadPublishedSources } from "./publication.mjs";
+import { findFlags } from "./flags.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sorted = (values) => [...values].sort();
@@ -49,6 +50,12 @@ export function checkPublication(distDir, options = {}) {
     assert.deepEqual(sorted(sources.map((note) => note.id)), reference.publishedIds);
     assert.deepEqual(sorted(entries.map((entry) => entry.id)), reference.publishedIds);
     assert.equal(byId.size, entries.length, "Duplicate search IDs");
+  });
+  verify("no CTF flag values in generated pages or the search index", () => {
+    const leaked = [...files, join(distDir, "search-index.json")]
+      .filter((file) => findFlags(readFileSync(file, "utf8")).length)
+      .map((file) => relative(distDir, file));
+    assert.deepEqual(leaked, [], "redact flags in the source notes before publishing");
   });
   verify("exact generated detail routes", () => {
     const detailIds = files.map((file) => relative(distDir, file).replace(/\\/g, "/"))

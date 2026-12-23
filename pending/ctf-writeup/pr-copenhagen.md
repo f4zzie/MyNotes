@@ -1,11 +1,11 @@
 ---
 title: "Copenhagen — PerfectRootCTF Writeup"
-description: "Flag: r00t{sh0rtp4dd3lt4hunt}"
+description: "Flag: r00t{REDACTED}"
 category: "CTF Writeup"
 tags: ["ctf", "writeup", "perfectroot"]
 published: true
 ---
-**Flag:** `r00t{sh0rt_p4d_d3lt4_hunt}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 
@@ -93,9 +93,9 @@ Output:
 
 ```
 C_dev1 | nonce = 13330 | plaintext bits = 225
-   plaintext: r00t{sh0rt_p4d_d3lt4_hunt}
+   plaintext: r00t{REDACTED}
 C_dev2 | nonce = 59064 | plaintext bits = 225
-   plaintext: r00t{sh0rt_p4d_d3lt4_hunt}
+   plaintext: r00t{REDACTED}
 ```
 
 Both devices received the same firmware — the flag names the intended-but-

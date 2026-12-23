@@ -1,11 +1,11 @@
 ---
 title: "Glitch in the Vault — PerfectRootCTF Writeup"
-description: "Flag: r00t{f4ultys1gn4tur3f4ct0rsth3m0dulus}"
+description: "Flag: r00t{REDACTED}"
 category: "CTF Writeup"
 tags: ["ctf", "writeup", "perfectroot"]
 published: true
 ---
-**Flag:** `r00t{f4ulty_s1gn4tur3_f4ct0rs_th3_m0dulus}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 
@@ -101,7 +101,7 @@ Output:
 ```
 output_A valid signature: False | gcd bits: 1024 | nontrivial: True
 output_B valid signature: True  | gcd bits: 2047 | nontrivial: False
-r00t{f4ulty_s1gn4tur3_f4ct0rs_th3_m0dulus}
+r00t{REDACTED}
 ```
 
 The message being signed was `SIGN:r00t-ctf-2024` (ASCII).

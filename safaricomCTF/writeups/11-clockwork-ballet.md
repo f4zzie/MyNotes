@@ -1,6 +1,6 @@
 # Clockwork Ballet — CTF Writeup
 
-> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: a *Reverse Engineering / Crypto* challenge served as a raw binary (`receipt`) from a Flask backend. Flag: `safctf{93d4bf6a-b750-4379-9038-c4921872c148}`. Tools used: `curl`, `file`, `readelf`, `objdump -d`, `xxd`, and a short Python script to invert TEA and apply the XOR. Dead ends: running the binary and hoping it printed the flag, and handing the TEA key words to the library in memory order.
+> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: a *Reverse Engineering / Crypto* challenge served as a raw binary (`receipt`) from a Flask backend. Flag: `safctf{REDACTED}`. Tools used: `curl`, `file`, `readelf`, `objdump -d`, `xxd`, and a short Python script to invert TEA and apply the XOR. Dead ends: running the binary and hoping it printed the flag, and handing the TEA key words to the library in memory order.
 
 ---
 
@@ -270,7 +270,7 @@ print(bytes(code[i % 24] ^ table[i] for i in range(44)).decode())
 
 **Output:**
 ```
-safctf{93d4bf6a-b750-4379-9038-c4921872c148}
+safctf{REDACTED}
 ```
 
 [SCREENSHOT: the flag printed]
@@ -283,7 +283,7 @@ printf 'HA323U86XL793TXB52BTK6WP' | ./receipt
 
 **Output:**
 ```
-safctf{93d4bf6a-b750-4379-9038-c4921872c148}
+safctf{REDACTED}
 Wardrobe desk
 ```
 
@@ -300,7 +300,7 @@ Cracklib's `john` or `hashcat` mode **1600** (TEA) can do the TEA step without P
 ## 6. CAPTURING THE FLAG
 
 ```
-safctf{93d4bf6a-b750-4379-9038-c4921872c148}
+safctf{REDACTED}
 ```
 
 Chain: **download ELF → read `main` (24-char input, TEA, memcmp) → extract key + target → invert TEA → `HA323U86XL793TXB52BTK6WP` → replicate the 44-byte XOR print loop → flag.**

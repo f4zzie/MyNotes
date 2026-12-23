@@ -1,7 +1,7 @@
 # Second Pressing — Beginner Writeup (SQLite WAL Forensics)
 
 > **Category:** Forensics · **Event:** Safaricom CTF (safctf) · **Difficulty:** Medium (250 pts)
-> **Flag:** `safctf{12bbc51d-7450-44c6-af3f-1723514b8aad}`
+> **Flag:** `safctf{REDACTED}`
 
 ## 1. Challenge Overview
 
@@ -227,7 +227,7 @@ python3 -c "import sys,zlib;sys.stdout.buffer.write(zlib.decompress(open('receip
 Expected output:
 
 ```
-safctf{12bbc51d-7450-44c6-af3f-1723514b8aad}
+safctf{REDACTED}
 ```
 
 There's the flag.
@@ -246,7 +246,7 @@ that was overwritten with `withdrawn`. End to end, starting from the extracted f
 Flag:
 
 ```
-safctf{12bbc51d-7450-44c6-af3f-1723514b8aad}
+safctf{REDACTED}
 ```
 
 ## 7. Why This Works (Beginner Explanation)
