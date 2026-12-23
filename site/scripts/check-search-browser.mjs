@@ -240,11 +240,11 @@ async function main() {
     await assertState("notes", { q: "DCOnly", cat: "Field Manual", tag: "active-directory" });
     await navigate("/notes/?q=DCOnly&tag=active");
     await assertState("notes", { q: "DCOnly", tag: "active" });
-    await navigate("/notes/?q=loginok.html");
-    assert.deepEqual((await assertState("notes", { q: "loginok.html" })).ids, []);
-    await navigate("/writeups/?q=loginok.html");
-    const state = await assertState("writeups", { q: "loginok.html" });
-    assert.ok(state.ids.includes("htb-writeup/htb-wingdata-writeup"));
+    await navigate("/notes/?q=register.php");
+    assert.deepEqual((await assertState("notes", { q: "register.php" })).ids, []);
+    await navigate("/writeups/?q=register.php");
+    const state = await assertState("writeups", { q: "register.php" });
+    assert.ok(state.ids.includes("picoctf-web-exploitation/sql-map1"));
     assert.ok(state.ids.every((id) => full.get(id).section === "writeups"));
     await click("#reset-search");
     await assertState("writeups");
