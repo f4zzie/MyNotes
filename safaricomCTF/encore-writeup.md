@@ -19,7 +19,7 @@ third answer makes the server hand back the flag.
 - Category: **Reversing + Crypto + Pwn** (3 stages)
 - Difficulty: **Hard-ish (500 pts)** — but, as we'll see, far easier than it looks
 - Download: `http://54.72.82.22:8200/download`  (a binary named **`encore`**)
-- Flag: `safctf{a6aca5b356ad7824a01d0a767b2cd998}`
+- Flag: `safctf{REDACTED}`
 
 ---
 
@@ -274,13 +274,13 @@ curl -s -c cj.txt -b cj.txt -X POST http://54.72.82.22:8200/submit/stage3 \
   -d '{"answer":"3nc0r3_pwn3d_2025"}'
 ```
 ```
-{"success":true,"message":"✓ Stage 3 Complete! ...","flag":"safctf{a6aca5b356ad7824a01d0a767b2cd998}"}
+{"success":true,"message":"✓ Stage 3 Complete! ...","flag":"safctf{REDACTED}"}
 ```
 
 The flag is the value of the **`flag`** field:
 
 ```
-safctf{a6aca5b356ad7824a01d0a767b2cd998}
+safctf{REDACTED}
 ```
 
 [SCREENSHOT: the final curl response showing "success":true and the flag field]

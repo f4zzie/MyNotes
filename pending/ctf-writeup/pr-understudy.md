@@ -7,13 +7,13 @@ published: true
 ---
 **Flag (reconstructed from evidence):**
 ```
-r00t{svc_rendercache_Administrator_090217}
+r00t{REDACTED}
 ```
-Format: `r00t{compromised_credential_impacted_account_true_start_time}`, time = hhmmss.
+Format: `r00t{REDACTED}`, time = hhmmss.
 
 > Reconstructed purely from the exported logs. If the scoreboard rejects the exact
 > string, the only defensible variant is casing on the account:
-> `r00t{svc_rendercache_administrator_090217}`. There is **no** literal `true`/`false`
+> `r00t{REDACTED}`. There is **no** literal `true`/`false`
 > token — "true start time" is a descriptor for the real start time.
 
 ---
@@ -72,4 +72,4 @@ but has **no IP linkage** to the real 10.20.4.41 → 10.20.4.52 chain. It is dis
    server" from ~15:13). `wren.ashworth` is patient-zero and is represented by this timestamp,
    not by a separate slot.
 
-**→ `r00t{svc_rendercache_Administrator_090217}`**
+**→ `r00t{REDACTED}`**

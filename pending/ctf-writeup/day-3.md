@@ -66,11 +66,11 @@ Y3Nke2RuNV9tMTlIVF9CM19LMU5ENF9XME5LeX0=
 
 Decoded:
 
-csd{dn5_m19HT_B3_K1ND4_W0NKy}
+csd{REDACTED}
 
 ### Final Flag
 
-csd{dn5_m19HT_B3_K1ND4_W0NKy}
+csd{REDACTED}
 
 Press enter or click to view image in full size
 

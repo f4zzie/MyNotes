@@ -11,7 +11,7 @@ flag.
 - Category: **Web / Data-correlation puzzle** (OSINT-style cross-referencing)
 - Difficulty: **Hard (550 points)**
 - Service: `http://54.72.82.22:8500` (event-local; may be offline after the CTF)
-- Flag: `safctf{756f7d81426571a6d6dac9b1aae5f271}`
+- Flag: `safctf{REDACTED}`
 
 The twist is not a classic "break the server" bug — it is reading several small files, noticing
 that four separate clues all point at the **same** voyage, and getting a time format exactly right.
@@ -275,7 +275,7 @@ curl -s http://54.72.82.22:8500/submit \
 Expected output on success:
 
 ```json
-{"message":"safctf{756f7d81426571a6d6dac9b1aae5f271}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
 If you see `"ok":true` and a `safctf{...}` message, you've solved it. A wrong answer instead
@@ -305,13 +305,13 @@ The flag appeared **directly in the `/submit` JSON response** the moment we sent
 receipt:
 
 ```json
-{"message":"safctf{756f7d81426571a6d6dac9b1aae5f271}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
 So the flag is:
 
 ```
-safctf{756f7d81426571a6d6dac9b1aae5f271}
+safctf{REDACTED}
 ```
 
 There was no second step — the server validated our SHA-256 and handed back the flag in the

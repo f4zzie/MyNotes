@@ -1,6 +1,6 @@
 # Touchline Dispatch — CTF Writeup
 
-> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: an *API / Local File Inclusion* challenge at `http://54.72.82.22:8300`. Flag: `safctf{276928973c4dea42f63d808ba7be66b7}`. Tools used: browser, `curl`, DevTools. Dead end: assuming the shared service source was this backend and brute-forcing `/api/*` ops that didn't exist.
+> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: an *API / Local File Inclusion* challenge at `http://54.72.82.22:8300`. Flag: `safctf{REDACTED}`. Tools used: browser, `curl`, DevTools. Dead end: assuming the shared service source was this backend and brute-forcing `/api/*` ops that didn't exist.
 
 ---
 
@@ -158,7 +158,7 @@ curl -sS --get --data-urlencode "name=/proc/self/environ" \
 ```
 Output:
 ```
-FLAG=safctf{276928973c4dea42f63d808ba7be66b7}
+FLAG=safctf{REDACTED}
 ```
 
 [SCREENSHOT: the clean flag line]
@@ -181,7 +181,7 @@ curl -sS --get --data-urlencode "name=....//....//....//etc/passwd" \
 The flag came from the **`/proc/self/environ`** file, read through the `/api/view` LFI using an **absolute path** to bypass the `../` filter:
 
 ```
-safctf{276928973c4dea42f63d808ba7be66b7}
+safctf{REDACTED}
 ```
 
 Reproduce with:

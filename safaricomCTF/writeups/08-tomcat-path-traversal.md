@@ -1,6 +1,6 @@
 # Tomcat Path Traversal — CTF Writeup
 
-> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: a *Web / Path Traversal + Hardcoded Credentials* challenge on Tomcat at `http://54.72.82.22:8150` (with a decoy on `:8240`). Flag: `safctf{e9e46fabe7b282f4eb4eff39b378eff3}`. Tools used: browser, `curl`, source-code review. Dead ends: a `/WEB-INF/web.xml` guess that errored, and a decoy service on port 8240.
+> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: a *Web / Path Traversal + Hardcoded Credentials* challenge on Tomcat at `http://54.72.82.22:8150` (with a decoy on `:8240`). Flag: `safctf{REDACTED}`. Tools used: browser, `curl`, source-code review. Dead ends: a `/WEB-INF/web.xml` guess that errored, and a decoy service on port 8240.
 
 ---
 
@@ -163,7 +163,7 @@ curl -sS -u 'panel_admin:k1tsune_2025!' http://54.72.82.22:8150/admin
 
 **Output:**
 ```json
-{"status":"admin","flag":"safctf{e9e46fabe7b282f4eb4eff39b378eff3}"}
+{"status":"admin","flag":"safctf{REDACTED}"}
 ```
 
 **What this tells you:** the leaked credentials authenticated you, and `/admin` returned the flag.
@@ -186,7 +186,7 @@ If the site has a login form, open it and type `panel_admin` / `k1tsune_2025!`. 
 The flag came from the **`/admin` endpoint**, accessed by authenticating with **hardcoded credentials pulled from the application's own source code** (which was readable via the LFI):
 
 ```
-safctf{e9e46fabe7b282f4eb4eff39b378eff3}
+safctf{REDACTED}
 ```
 
 Reproduce the whole chain:

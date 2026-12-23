@@ -1,6 +1,6 @@
 # You Snitch — CTF Writeup
 
-> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: a *Web / SQL Injection* challenge at `http://54.72.82.22:8140`. Flag: `safctf{73c4979d1dccb358dbfbaca5233666ca}`. Tools used: browser, `curl`, leaked-source review. Dead end: POST requests ignored the parameter and always returned a hardcoded line; the injection worked only via GET.
+> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: a *Web / SQL Injection* challenge at `http://54.72.82.22:8140`. Flag: `safctf{REDACTED}`. Tools used: browser, `curl`, leaked-source review. Dead end: POST requests ignored the parameter and always returned a hardcoded line; the injection worked only via GET.
 
 ---
 
@@ -181,7 +181,7 @@ curl -sS "http://54.72.82.22:8140/lookup.php?name=alice' UNION SELECT string_agg
 
 **Output:**
 ```
-safctf{73c4979d1dccb358dbfbaca5233666ca}
+safctf{REDACTED}
 ```
 
 [SCREENSHOT: the flag printed in the response]
@@ -209,7 +209,7 @@ Output: the flag.
 The flag came from the **`super_secret` table**, extracted via a one-column `UNION SELECT` (PostgreSQL dialect):
 
 ```
-safctf{73c4979d1dccb358dbfbaca5233666ca}
+safctf{REDACTED}
 ```
 
 Reproduce with:

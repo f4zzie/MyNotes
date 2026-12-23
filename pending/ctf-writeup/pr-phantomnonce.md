@@ -1,11 +1,11 @@
 ---
 title: "Phantom Nonce — PerfectRootCTF Writeup"
-description: "Flag: r00t{ECDSAn0ncesfr0manLCGc0llaps3t0aquadraticindrhin0charge}"
+description: "Flag: r00t{REDACTED}"
 category: "CTF Writeup"
 tags: ["ctf", "writeup", "perfectroot"]
 published: true
 ---
-**Flag:** `r00t{ECDSA_n0nces_fr0m_an_LCG_c0llaps3_t0_a_quadratic_in_d__rhin0_charge}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 

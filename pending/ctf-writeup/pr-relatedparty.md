@@ -1,11 +1,11 @@
 ---
 title: "Related Party — PerfectRootCTF Writeup"
-description: "Flag: r00t{fr4nkl1nr31t3rr3l4t3dm3ss4g3s}"
+description: "Flag: r00t{REDACTED}"
 category: "CTF Writeup"
 tags: ["ctf", "writeup", "perfectroot"]
 published: true
 ---
-**Flag:** `r00t{fr4nkl1n_r31t3r_r3l4t3d_m3ss4g3s}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 
@@ -135,7 +135,7 @@ print(m.to_bytes((m.bit_length() + 7) // 8, 'big').decode())
 Output:
 
 ```
-r00t{fr4nkl1n_r31t3r_r3l4t3d_m3ss4g3s}
+r00t{REDACTED}
 ```
 
 Verified: `m³ ≡ C1 (mod N)` and `(m+a)³ ≡ C2 (mod N)` ✓

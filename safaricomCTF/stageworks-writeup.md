@@ -16,7 +16,7 @@ privileged role and read the object that holds the flag.
 - Category: **Web — Broken Access Control (cloud "AssumeRole" style)**
 - Difficulty: **Medium–Hard (350 points)**
 - Service: `http://54.72.82.22:8400` (event-local; may be offline after the CTF)
-- Flag: `safctf{b9d2678027feea5870c41931b663fd6d}`
+- Flag: `safctf{REDACTED}`
 
 We do not spoil the method here — that begins in Section 3.
 
@@ -232,7 +232,7 @@ curl -s http://54.72.82.22:8400/api/object -H "X-Session: ccf250243e2ecca26b6cc9
 Expected output:
 
 ```json
-{"message":"safctf{b9d2678027feea5870c41931b663fd6d}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
 `"ok":true` plus a `safctf{...}` string means we're in.
@@ -265,10 +265,10 @@ GET /api/object   with header   X-Session: <token from /api/assume>
 Response:
 
 ```json
-{"message":"safctf{b9d2678027feea5870c41931b663fd6d}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
-**Flag:** `safctf{b9d2678027feea5870c41931b663fd6d}`
+**Flag:** `safctf{REDACTED}`
 
 Copy it exactly, braces included, and submit it on the CTF scoreboard.
 

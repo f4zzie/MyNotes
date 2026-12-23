@@ -23,7 +23,7 @@ and paste it into the desk to get the flag.
 - Category: **Misc (puzzle / reconnaissance of provided data)**
 - Difficulty: **Medium-ish (300 points) — easy once you spot the time-zone trick**
 - Service: `http://<HOST>:8490`
-- Flag: `safctf{a7290ed4a3ba7af7bd4b4c529eb99314}`
+- Flag: `safctf{REDACTED}`
 
 The whole game is: the receipt is a **SHA-256 hash** of three values glued together, and those
 three values are scattered across the files. Get all three exactly right, hash them, submit.
@@ -252,13 +252,13 @@ curl -s -X POST http://<HOST>:8490/submit \
 Expected response:
 
 ```
-{"message":"safctf{a7290ed4a3ba7af7bd4b4c529eb99314}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
 The flag appears in the `message` field when `ok` is `true`:
 
 ```
-safctf{a7290ed4a3ba7af7bd4b4c529eb99314}
+safctf{REDACTED}
 ```
 
 [SCREENSHOT: curl response showing ok:true and the safctf{...} flag]

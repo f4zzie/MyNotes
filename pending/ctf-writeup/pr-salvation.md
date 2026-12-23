@@ -1,11 +1,11 @@
 ---
 title: "Broadcast II (Salvation) — PerfectRootCTF Writeup"
-description: "Flag: r00t{p4dd1ngd035nts4v3y0ufr0mh4st4d}"
+description: "Flag: r00t{REDACTED}"
 category: "CTF Writeup"
 tags: ["ctf", "writeup", "perfectroot"]
 published: true
 ---
-**Flag:** `r00t{p4dd1ng_d035nt_s4v3_y0u_fr0m_h4st4d}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 
@@ -94,7 +94,7 @@ for letter, offset in zip('ABC', (256, 512, 768)):
 Output (identical for all three classes):
 
 ```
-r00t{p4dd1ng_d035nt_s4v3_y0u_fr0m_h4st4d}
+r00t{REDACTED}
 ```
 
 ---

@@ -16,7 +16,7 @@ and the **goal** is to figure out what secret the program hides and make it reve
 - Category: **Reversing (binary analysis)**
 - Difficulty: **Easy (150 points)**
 - Download: `http://<challenge-host>/downloads/receipt`
-- Flag: `safctf{e7802274-4b04-488a-9319-39ca86e83c9f}`
+- Flag: `safctf{REDACTED}`
 
 The challenge text mentions a "circulated checksum" from "an older release." **That is a
 red herring** — the binary is completely self-contained, and we never needed to look up any
@@ -204,7 +204,7 @@ Expected output:
 
 ```
 Parcel desk
-safctf{e7802274-4b04-488a-9319-39ca86e83c9f}
+safctf{REDACTED}
 ```
 
 [SCREENSHOT: terminal showing the correct password piped in and the flag printed on the next line]
@@ -221,7 +221,7 @@ The flag appears **on standard output, right after the `Parcel desk` prompt**, t
 you never have to do that step — running the binary with the right password prints it for you:
 
 ```
-safctf{e7802274-4b04-488a-9319-39ca86e83c9f}
+safctf{REDACTED}
 ```
 
 ---

@@ -202,7 +202,7 @@ PY
 Expected output:
 
 ```
-b'safctf{5068e894-3542-4574-ad65-1a5bfddd75eb}'
+b'safctf{REDACTED}'
 ```
 
 **What to look for:** the decrypted bytes are the **internal answer**. As with
@@ -215,13 +215,13 @@ Comeback Pocket, this is not yet the final flag.
 ```bash
 curl -s -X POST http://54.72.82.22:8370/submit \
   -H 'Content-Type: application/json' \
-  -d '{"answer":"safctf{5068e894-3542-4574-ad65-1a5bfddd75eb}"}'
+  -d '{"answer":"safctf{REDACTED}"}'
 ```
 
 Expected output:
 
 ```json
-{"message":"safctf{3fd96340be891c629f7e3f3a42202743}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
 **What to look for:** `"ok":true`, and a *new* `safctf{...}` in `message`. That is
@@ -254,9 +254,9 @@ print("plaintext", AESGCM(key).decrypt(nonce, ct + tag, None))
 Two values matter here:
 
 - The **decrypted internal answer**:
-  `safctf{5068e894-3542-4574-ad65-1a5bfddd75eb}`
+  `safctf{REDACTED}`
 - The **real flag** returned by `/submit`:
-  `safctf{3fd96340be891c629f7e3f3a42202743}`
+  `safctf{REDACTED}`
 
 Submit the second one. Always read the `message` field of the `/submit` response.
 
@@ -312,8 +312,8 @@ backups, so the ciphertext is worthless without the physical device.
   `nonce[12] ‖ ct ‖ tag[16]`.
 - Save to your cheatsheet:
   `python3 -c "import plistlib;print(list(plistlib.load(open('Keychain.plist','rb'))['items'][0].items()))"`
-- **Internal answer:** `safctf{5068e894-3542-4574-ad65-1a5bfddd75eb}`
-- **Flag:** `safctf{3fd96340be891c629f7e3f3a42202743}`
+- **Internal answer:** `safctf{REDACTED}`
+- **Flag:** `safctf{REDACTED}`
 
 Great job — you followed a Swift comment all the way to a decrypted iOS backup
 secret.

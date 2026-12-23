@@ -1,6 +1,6 @@
 # Velvet Rehearsal — CTF Writeup
 
-> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: a *Web / HTTP Parameter Pollution* challenge at `http://54.72.82.22:8310`. Flag: `safctf{1745c9cc8a433522796feb9cfb8275de}`. Tools used: browser, `curl`, DevTools. Dead end: assuming `?member=` takes only one value and testing other parameters first.
+> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: a *Web / HTTP Parameter Pollution* challenge at `http://54.72.82.22:8310`. Flag: `safctf{REDACTED}`. Tools used: browser, `curl`, DevTools. Dead end: assuming `?member=` takes only one value and testing other parameters first.
 
 ---
 
@@ -156,7 +156,7 @@ Copy the `token` value from the response (e.g., the `admin` mailbox's token). Th
 
 The privileged mailbox's `token` (or the final endpoint's response) yields the flag:
 ```
-safctf{1745c9cc8a433522796feb9cfb8275de}
+safctf{REDACTED}
 ```
 
 ### Burp Suite workflow (Steps 1–2)
@@ -176,7 +176,7 @@ safctf{1745c9cc8a433522796feb9cfb8275de}
 
 The flag came from the **`admin` (privileged) mailbox**, reached by **repeating the `member` parameter** so the authorization check approved `guest` while the data layer served `admin`. The privileged mailbox contained a secret `token`, and the flag is:
 ```
-safctf{1745c9cc8a433522796feb9cfb8275de}
+safctf{REDACTED}
 ```
 
 Reproduce with:

@@ -219,7 +219,7 @@ EOF
 
 Rendered output should be the flag:
 ```
-safctf{83f575a861a0c69d675d700dcb658cd2}
+safctf{REDACTED}
 ```
 
 [SCREENSHOT: the flag in the response]
@@ -233,7 +233,7 @@ safctf{83f575a861a0c69d675d700dcb658cd2}
 ## 6. CAPTURING THE FLAG
 
 ```
-safctf{83f575a861a0c69d675d700dcb658cd2}
+safctf{REDACTED}
 ```
 
 Chain: **attacker-supplied `jwk` → forged `curator` token → curator-only endpoint → Jinja2 SSTI → flag file.**

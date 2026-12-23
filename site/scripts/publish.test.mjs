@@ -30,17 +30,19 @@ test("does not match lookalike prefixes or other notes", () => {
   assert.equal(isFieldManualId("htb-writeup/active"), false);
 });
 
-test("every published note appears in exactly one section listing (52 + 85 = 137)", () => {
+test("every published note appears in exactly one section listing", () => {
   const allIds = sources.map((note) => note.id);
   const uniqueIds = new Set(allIds);
   assert.equal(uniqueIds.size, allIds.length, "no duplicate note ids");
-  assert.equal(allIds.length, 137, "expected 137 published notes total");
+  // The baseline fixture is the single source of truth for what is published.
+  assert.equal(allIds.length, baseline.publishedIds.length, "published notes match the baseline");
 
   const fieldManual = allIds.filter((id) => isFieldManualId(id));
   const writeups = allIds.filter((id) => !isFieldManualId(id));
 
-  assert.equal(fieldManual.length, 52, "expected 52 field-manual notes in /notes");
-  assert.equal(writeups.length, 85, "expected 85 writeups in /writeups");
+  assert.equal(fieldManual.length, baseline.publishedIds.filter(isFieldManualId).length);
+  assert.equal(writeups.length, baseline.publishedIds.filter((id) => !isFieldManualId(id)).length);
+  assert.equal(fieldManual.length + writeups.length, allIds.length);
 
   const overlap = fieldManual.filter((id) => writeups.includes(id));
   assert.deepEqual(overlap, [], "no note may appear in both sections");

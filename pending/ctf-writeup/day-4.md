@@ -323,14 +323,14 @@ Mathematical Verification:
 - Reverse operation: input[i] == (reference[i] XOR 0x42)
 - XOR is its own inverse: (A XOR B) XOR B == A
 
-Result: csd{1nt0_th3_m41nfr4m3}
+Result: csd{REDACTED}
 
 ### Step 12: Final Validation and Testing
 
 I tested the decoded access code:
 
 bash
-echo -n "csd{1nt0_th3_m41nfr4m3}" | LD_PRELOAD=./bypass_ptrace.so ./day4
+echo -n "csd{REDACTED}" | LD_PRELOAD=./bypass_ptrace.so ./day4
 
 
 Output:
@@ -341,7 +341,7 @@ Enter access code: Welcome to the mainframe, Operative. Jingle owes the elves a 
 I also verified it works without the ptrace bypass:
 
 bash
-echo -n "csd{1nt0_th3_m41nfr4m3}" | ./day4
+echo -n "csd{REDACTED}" | ./day4
 
 
 Same successful output! This confirmed the access code was correct and the binary's normal execution path worked properly.
