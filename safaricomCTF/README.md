@@ -23,15 +23,15 @@ needed it's kept optional at the end under *"Advanced Alternative."*
 ## Flags
 
 ```
-Pixel Courier     safctf{e7802274-4b04-488a-9319-39ca86e83c9f}
-Night Bus         safctf{81a90dc817371a5aa190e8069ebcde2c}
-Second Pressing   safctf{12bbc51d-7450-44c6-af3f-1723514b8aad}
-Captain Orders    safctf{4d19e2980e16abb93f0ff0481e4729e1}
-Fancy Details     safctf{245ccf0110f6422d41671064cee8da68}
-Harbor Lights     safctf{0a7fe9c5e49d7fbe62cea634195d0adf}
-Stageworks        safctf{b9d2678027feea5870c41931b663fd6d}
-Prism Orchestra   safctf{406279bd-3201-499f-9a4a-f14e8918eb37}
-Blue Meridian     safctf{756f7d81426571a6d6dac9b1aae5f271}
+Pixel Courier     safctf{REDACTED}
+Night Bus         safctf{REDACTED}
+Second Pressing   safctf{REDACTED}
+Captain Orders    safctf{REDACTED}
+Fancy Details     safctf{REDACTED}
+Harbor Lights     safctf{REDACTED}
+Stageworks        safctf{REDACTED}
+Prism Orchestra   safctf{REDACTED}
+Blue Meridian     safctf{REDACTED}
 ```
 
 ## Still open (not solved here)
@@ -72,18 +72,18 @@ line by line, with a fuller version under an optional *Advanced Alternative* hea
 ### Flags
 
 ```
-Know Your Limits        safctf{30f33ad5be8abc02f034b5b266ff6b81}
-Head Office             safctf{e657eef1b0b097c60911f62cfe4ec61b}
-Archived                safctf{960c0e8a73c24bd9b1aee314ded96157}
-Second Look             safctf{ac4c0d4a503d4ef281530c5ca9dc8fa4}
-Secret Vault            safctf{7877e854c9f06a8362af26ee280a6574}
-Upload Your Art         safctf{059507cb1ce1b9fa4dbf4ad6cfb83a4a}
-Ginger Juice Shop       safctf{42dd8c3f359acdfc9b4250f4864ffc35}
-Tomcat Path Traversal   safctf{e9e46fabe7b282f4eb4eff39b378eff3}
-Comeback Pocket         safctf{408e83b586354238e5a8e968a74b8b64}
-Northern Lights         safctf{3fd96340be891c629f7e3f3a42202743}
-Three Encores           safctf{0471ad15e84bb9f630e394e49dde85a9}
-Parallel Lines          safctf{8d6447b3f694f59efef1f015f58d04a7}
+Know Your Limits        safctf{REDACTED}
+Head Office             safctf{REDACTED}
+Archived                safctf{REDACTED}
+Second Look             safctf{REDACTED}
+Secret Vault            safctf{REDACTED}
+Upload Your Art         safctf{REDACTED}
+Ginger Juice Shop       safctf{REDACTED}
+Tomcat Path Traversal   safctf{REDACTED}
+Comeback Pocket         safctf{REDACTED}
+Northern Lights         safctf{REDACTED}
+Three Encores           safctf{REDACTED}
+Parallel Lines          safctf{REDACTED}
 ```
 
 (For Comeback Pocket, Northern Lights, Three Encores, and Parallel Lines the value you

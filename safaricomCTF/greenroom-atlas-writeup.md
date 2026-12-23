@@ -5,7 +5,7 @@
 > - **Platform / Event:** Safaricom CTF (flags are `safctf{...}`) — assumed from the flag format
 > - **Category:** Web / Cloud (Kubernetes-style RBAC)
 > - **Difficulty:** 550 points (looks hard, solves in ~3 requests once you spot the bug)
-> - **Flag:** `safctf{6035ffad158ce604cb84927b77926d47}`
+> - **Flag:** `safctf{REDACTED}`
 > - **What the solution actually involved:** The API trusts a "Bearer token" that is really just the *name* of an account, with no signature. You log in, see your token is literally your username, then swap it for the name of a more privileged account (`archive-agent`) and read the secrets endpoint.
 > - **Tools actually used:** `curl`, a web browser (optional, for reading the page)
 > - **Dead ends:** The "intended" multi-step pod/rolebinding chain (documented in Section 8). A sibling challenge, **Crown Studio** (AD Certificate Services / ESC1), was also solved this session and can be written up on request.
@@ -157,7 +157,7 @@ curl -s http://54.72.82.22:8410/api/secrets -H "Authorization: Bearer archive-ag
 ```
 Expected output:
 ```json
-{"message":"safctf{6035ffad158ce604cb84927b77926d47}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
 What to look for: `"ok":true` and a `safctf{...}` string in `message`. That's the flag. The *only* difference between failure and success was the name inside the Bearer header.
@@ -180,10 +180,10 @@ If you'd rather see it visually (great Burp practice):
 The flag appeared **directly in the JSON response body** of `GET /api/secrets` once the `Authorization` header named `archive-agent`:
 
 ```json
-{"message":"safctf{6035ffad158ce604cb84927b77926d47}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
-**Flag:** `safctf{6035ffad158ce604cb84927b77926d47}`
+**Flag:** `safctf{REDACTED}`
 
 To retrieve it yourself: run the Step 2 curl command and copy the value inside `message`. If you want *only* the flag printed (no JSON noise) and you installed `jq`:
 

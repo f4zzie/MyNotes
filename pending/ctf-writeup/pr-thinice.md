@@ -1,11 +1,11 @@
 ---
 title: "Thin Ice — PerfectRootCTF Writeup"
-description: "Flag: r00t{sp11tk3yw13n3rh4rdw4r3l3ak}"
+description: "Flag: r00t{REDACTED}"
 category: "CTF Writeup"
 tags: ["ctf", "writeup", "perfectroot"]
 published: true
 ---
-**Flag:** `r00t{sp11t_k3y_w13n3r_h4rdw4r3_l3ak}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 
@@ -193,7 +193,7 @@ print(flag.decode())
 Output:
 
 ```
-r00t{sp11t_k3y_w13n3r_h4rdw4r3_l3ak}
+r00t{REDACTED}
 ```
 
 ---

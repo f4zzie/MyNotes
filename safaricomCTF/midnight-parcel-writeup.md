@@ -165,12 +165,12 @@ manual.
 **Step 4 — Run the solver and read the message.** The automated padding-oracle attack (Advanced
 Alternative) prints the recovered plaintext:
 ```
-Receipt for the evening delivery: safctf{8a99e6bb-7903-4f4e-b42a-7e594982528b}
+Receipt for the evening delivery: safctf{REDACTED}
 ```
 (The trailing bytes are `\x02\x02`, i.e. valid PKCS#7 padding — a good sign our decryption is
 correct.) [SCREENSHOT: terminal showing the decrypted "Receipt for the evening delivery: ..."]
 
-**Step 5 — Notice the twist.** That `safctf{...-...-...}` looks like a flag, but it is a
+**Step 5 — Notice the twist.** That `safctf{REDACTED}` looks like a flag, but it is a
 **UUID-shaped answer token**, not the real flag. Real `safctf` flags in this event look like
 `safctf{32 hex characters}`. Submitting the UUID directly gets rejected. So where do we submit it?
 
@@ -182,10 +182,10 @@ JS that posts to /submit with an "answer" field]
 **Step 7 — Submit the recovered token as the answer.**
 ```
 curl -s -X POST http://54.72.82.22:8440/submit -H 'Content-Type: application/json' \
-  -d '{"answer":"safctf{8a99e6bb-7903-4f4e-b42a-7e594982528b}"}'
+  -d '{"answer":"safctf{REDACTED}"}'
 ```
 ```json
-{"message":"safctf{f895fa37be9a374582ff7694a4748862}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
 ---
@@ -195,7 +195,7 @@ curl -s -X POST http://54.72.82.22:8440/submit -H 'Content-Type: application/jso
 The flag arrives in the **`message`** field of the `/submit` response, with `"ok":true`:
 
 ```
-safctf{f895fa37be9a374582ff7694a4748862}
+safctf{REDACTED}
 ```
 
 The recipe was two-stage: **decrypt the parcel → get an answer token → POST that token to
@@ -221,7 +221,7 @@ even one word like `damaged` — can be a complete break.
 
 ## 8. Common Mistakes and Dead Ends
 
-- **Submitting the decrypted `safctf{UUID}` as the flag.** It is *rejected* — it is only the
+- **Submitting the decrypted `safctf{REDACTED}` as the flag.** It is *rejected* — it is only the
   **answer token**. The real flag comes back from `/submit`. (This is the main trap.)
 - **Changing the parcel length.** The oracle expects a whole number of 16-byte blocks. We kept
   requests to 96 bytes (full parcel) or 32 bytes (our 2-block probes). Odd lengths just error.
@@ -318,5 +318,5 @@ print(pt.decode("utf-8", "replace"))                           # strip \x02\x02 
 ```
 
 Run it with `python3 solve.py`; it prints
-`Receipt for the evening delivery: safctf{8a99e6bb-7903-4f4e-b42a-7e594982528b}`, which you then
+`Receipt for the evening delivery: safctf{REDACTED}`, which you then
 POST to `/submit` as shown in Section 5.

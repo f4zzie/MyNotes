@@ -1,11 +1,11 @@
 ---
 title: "Shared Grounds — PerfectRootCTF Writeup"
-description: "Flag: r00t{c0mm0ngr0und1sd4ng3r0ust3rr1t0ry}"
+description: "Flag: r00t{REDACTED}"
 category: "CTF Writeup"
 tags: ["ctf", "writeup", "perfectroot"]
 published: true
 ---
-**Flag:** `r00t{c0mm0n_gr0und_1s_d4ng3r0us_t3rr1t0ry}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 
@@ -145,7 +145,7 @@ print(flag.decode())
 Output:
 
 ```
-r00t{c0mm0n_gr0und_1s_d4ng3r0us_t3rr1t0ry}
+r00t{REDACTED}
 ```
 
 ---

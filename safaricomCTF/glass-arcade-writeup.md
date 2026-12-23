@@ -223,7 +223,7 @@ Start a fresh CyberChef tab and build this recipe:
 
 Expected output (the decrypted message):
 ```
-safctf{3e6a8997-13d3-4615-9b47-0e41d40c9dee}
+safctf{REDACTED}
 ```
 
 [SCREENSHOT: CyberChef "AES Decrypt" (GCM) showing the safctf{...} plaintext]
@@ -240,14 +240,14 @@ just decrypted:
 ```
 curl -s -X POST http://54.72.82.22:8380/submit \
   -H 'Content-Type: application/json' \
-  -d '{"answer":"safctf{3e6a8997-13d3-4615-9b47-0e41d40c9dee}"}'
+  -d '{"answer":"safctf{REDACTED}"}'
 ```
 Expected output — the **real flag**:
 ```
-{"message":"safctf{318223415bd0e96e2f63b0dd88eacf2d}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
-**Flag:** `safctf{318223415bd0e96e2f63b0dd88eacf2d}`
+**Flag:** `safctf{REDACTED}`
 
 [SCREENSHOT: terminal showing the /submit response with ok:true and the real flag]
 
@@ -273,7 +273,7 @@ something you hand to the user.
 
 ## 8. Common Mistakes and Dead Ends
 
-- **Submitting the decrypted `safctf{3e6a8997-...}` as the flag.** It is a decoy that *looks*
+- **Submitting the decrypted `safctf{REDACTED}` as the flag.** It is a decoy that *looks*
   like a flag; it is really the **answer token**. You must POST it to `/submit` to receive
   the actual flag. This trips up almost everyone first time.
 - **Mixing up the GCM nonce and tag.** In `session.bin` the **first 12 bytes** are the
@@ -348,10 +348,10 @@ key = hashlib.sha256(seed + b"glass-arcade/3").digest()
 blob = open("glass-apk/assets/session.bin", "rb").read()
 nonce, ct = blob[:12], blob[12:]
 print(AESGCM(key).decrypt(nonce, ct, None).decode())
-# -> safctf{3e6a8997-13d3-4615-9b47-0e41d40c9dee}  (the ANSWER token; POST to /submit)
+# -> safctf{REDACTED}  (the ANSWER token; POST to /submit)
 ```
 Then submit the token to `/submit` (Section 6) to get the real flag
-`safctf{318223415bd0e96e2f63b0dd88eacf2d}`.
+`safctf{REDACTED}`.
 
 
 

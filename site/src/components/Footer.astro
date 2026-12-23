@@ -1,7 +1,9 @@
 ---
 import { SITE } from "../lib/site.mjs";
+import { getSiteStats, plural } from "../lib/notes.mjs";
 const year = new Date().getFullYear();
-const { noteCount = 0, categoryCount = 0 } = Astro.props;
+// Counts come from one place so every page shows the same numbers.
+const stats = await getSiteStats();
 ---
 <footer class="site-footer">
   <div class="container">
@@ -11,7 +13,7 @@ const { noteCount = 0, categoryCount = 0 } = Astro.props;
         <p class="footer-tagline">
           A public archive of cybersecurity research — malware analysis, reverse engineering,
           binary exploitation, Hack The Box and CTF writeups.
-          {noteCount > 0 && <> Currently indexing {noteCount} notes across {categoryCount} tracks.</>}
+          {stats.published > 0 && <> {plural(stats.published, "published note")}: {plural(stats.writeups, "writeup")} and {plural(stats.fieldManual, "field-manual page")}, across {plural(stats.categories, "category", "categories")}.</>}
         </p>
       </div>
 

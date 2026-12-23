@@ -1,11 +1,11 @@
 ---
 title: "Blind Spot — PerfectRootCTF Writeup"
-description: "Flag: r00t{bl1nds1gn4tur3s4r3n0ts0bl1nd}"
+description: "Flag: r00t{REDACTED}"
 category: "CTF Writeup"
 tags: ["ctf", "writeup", "perfectroot"]
 published: true
 ---
-**Flag:** `r00t{bl1nd_s1gn4tur3s_4r3_n0t_s0_bl1nd}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 
@@ -133,7 +133,7 @@ Output:
 
 ```
 signature valid!
-r00t{bl1nd_s1gn4tur3s_4r3_n0t_s0_bl1nd}
+r00t{REDACTED}
 ```
 
 ---

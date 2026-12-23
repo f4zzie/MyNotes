@@ -20,4 +20,4 @@ Sorting in Ascending we should get the sequence of steps that led to this:
 USERNAME: Elf67
 PASSWORD: snowball
 
-The flag is finally: csd{Elf67_snowball}
+The flag is finally: csd{REDACTED}

@@ -245,7 +245,7 @@ PY
 Expected output:
 
 ```
-b'safctf{ddd6569c-7655-4aa8-84e8-cd7f4acd4f78}'
+b'safctf{REDACTED}'
 ```
 
 **What to look for:** `b'...'` is Python showing a bytes value. The text inside is the
@@ -257,13 +257,13 @@ the challenge's submit gate.
 ```bash
 curl -s -X POST http://54.72.82.22:8360/submit \
   -H 'Content-Type: application/json' \
-  -d '{"answer":"safctf{ddd6569c-7655-4aa8-84e8-cd7f4acd4f78}"}'
+  -d '{"answer":"safctf{REDACTED}"}'
 ```
 
 Expected output:
 
 ```json
-{"message":"safctf{408e83b586354238e5a8e968a74b8b64}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
 **What to look for:** `"ok":true` and a *new* `safctf{...}` in `message` — that is the
@@ -314,9 +314,9 @@ for name, pw, s in [
 Two values matter here, so do not mix them up:
 
 - The **decrypted internal answer** from `pass.bin`:
-  `safctf{ddd6569c-7655-4aa8-84e8-cd7f4acd4f78}`
+  `safctf{REDACTED}`
 - The **real flag**, returned by `/submit`:
-  `safctf{408e83b586354238e5a8e968a74b8b64}`
+  `safctf{REDACTED}`
 
 The one you paste into the scoreboard is the second one — the value from the
 `message` field where `"ok": true`.
@@ -340,7 +340,7 @@ that never touches the disk, such as the device keystore or a user passphrase.
 
 ## 8. Common Mistakes and Dead Ends
 
-- **Submitting the decrypted value as the final flag.** `safctf{ddd...}` is an
+- **Submitting the decrypted value as the final flag.** `safctf{REDACTED}` is an
   internal answer. The service *rejects* nothing about it, but it is not the flag the
   scoreboard wants. Always read the `message` field from `/submit`.
 - **Splitting `pass.bin` wrongly.** The layout is `IV(12) ‖ ciphertext ‖ tag(16)`.
@@ -377,8 +377,8 @@ that never touches the disk, such as the device keystore or a user passphrase.
   `decrypt(iv, ct+tag)`.
 - Save to your cheatsheet:
   `python3 -c "import zlib;d=open('f.ab','rb').read();i=0;[i:=d.index(b'\n',i)+1 for _ in range(4)];open('f.tar','wb').write(zlib.decompress(d[i:]))"`
-- **Internal answer:** `safctf{ddd6569c-7655-4aa8-84e8-cd7f4acd4f78}`
-- **Flag:** `safctf{408e83b586354238e5a8e968a74b8b64}`
+- **Internal answer:** `safctf{REDACTED}`
+- **Flag:** `safctf{REDACTED}`
 
 Nice work — you just recovered a real encrypted secret from a phone backup and used
 it to open the door to the flag.

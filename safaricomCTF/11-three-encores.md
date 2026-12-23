@@ -188,7 +188,7 @@ Expected output:
 
 ```
 exact cube root: True
-b'programme:safctf{dadb56ae-eede-422e-87cb-744462cdfda0}'
+b'programme:safctf{REDACTED}'
 ```
 
 **What to look for:** `exact cube root: True` is the confirmation that the modular
@@ -202,13 +202,13 @@ message, with a `programme:` prefix and the `safctf{...}` value we need.
 ```bash
 curl -s -X POST http://54.72.82.22:8420/submit \
   -H 'Content-Type: application/json' \
-  -d '{"answer":"safctf{dadb56ae-eede-422e-87cb-744462cdfda0}"}'
+  -d '{"answer":"safctf{REDACTED}"}'
 ```
 
 Expected output:
 
 ```json
-{"message":"safctf{0471ad15e84bb9f630e394e49dde85a9}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
 **What to look for:** `"ok":true` plus a *new* `safctf{...}` in `message`. That is
@@ -236,8 +236,8 @@ print(r.to_bytes((r.bit_length() + 7) // 8, "big"))
 
 Two values matter here:
 
-- The **recovered message** from the JSON: `safctf{dadb56ae-eede-422e-87cb-744462cdfda0}`
-- The **real flag** returned by `/submit`: `safctf{0471ad15e84bb9f630e394e49dde85a9}`
+- The **recovered message** from the JSON: `safctf{REDACTED}`
+- The **real flag** returned by `/submit`: `safctf{REDACTED}`
 
 Paste the second one into the scoreboard.
 
@@ -289,8 +289,8 @@ implemented their own crypto or chose `e = 3` for speed.
 - Always use an **integer** root, then verify with `root ** e == value`.
 - Save to your cheatsheet:
   `python3 -c "import json;d=json.load(open('programme.json'))['deliveries'];print({x['e'] for x in d}, len({x['c'] for x in d}))"`
-- **Recovered message:** `safctf{dadb56ae-eede-422e-87cb-744462cdfda0}`
-- **Flag:** `safctf{0471ad15e84bb9f630e394e49dde85a9}`
+- **Recovered message:** `safctf{REDACTED}`
+- **Flag:** `safctf{REDACTED}`
 
 You just used a real cryptanalytic attack — the math only *looked* scary. Take the
 win.

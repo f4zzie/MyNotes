@@ -8,7 +8,7 @@ published: true
 **Challenge:** Trusted Courier (crypto series, tier 1/4, difficulty: easy)
 **Category:** Cryptography — SHA-256 Length Extension Attack (secret-prefix MAC)
 **Target:** `labs-intervarsity.ctfzone.com:30008`
-**Flag:** `r00t{l3ngth_3xt3nsi0n_str1k3s_ag41n}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 
@@ -193,7 +193,7 @@ secret_len= 2  tag=b90f9b9ff8cf930d... -> REJECTED
 secret_len=17  tag=dd39e617c2cbf21c... -> VERIFIED
 {
   "authorized": true,
-  "flag": "r00t{l3ngth_3xt3nsi0n_str1k3s_ag41n}",
+  "flag": "r00t{REDACTED}",
   "status": "VERIFIED"
 }
 [+] AUTHORIZED! secret_len=17
@@ -221,7 +221,7 @@ Submitting that pair yields `authorized: true` and the flag.
 ## 5. Flag
 
 ```
-r00t{l3ngth_3xt3nsi0n_str1k3s_ag41n}
+r00t{REDACTED}
 ```
 
 ---

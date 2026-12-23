@@ -86,8 +86,6 @@
     "field-manual/cpts-report-playbook",
     "field-manual/progress-tracker",
     "htb-writeup/active",
-    "htb-writeup/htb-facts-writeup",
-    "htb-writeup/htb-wingdata-writeup",
     "htb-writeup/secretpictures",
     "htb-writeup/writeup",
     "malware-analysis/advanced-static-ana",
@@ -140,24 +138,81 @@
     "reverse-engineering/segfault"
   ],
   "activeImages": [
-    { "src": "/images/htb-active-cover.png", "sha256": "580daa46bcb361d5b19e380c83bda17e85649079b6acaf0d22a7b428d0e1e9f3" },
-    { "src": "/images/htb-active-01-nmap.png", "sha256": "a2bffa1a61f0e838d421162dba537f5a557a6ac738e8f5b5ff8a3630b4ade924" },
-    { "src": "/images/htb-active-02-hosts.png", "sha256": "18e5b1ed9c8b2092c371caf48bde46614fc44c81d5217d9528941e77e87fbc1e" },
-    { "src": "/images/htb-active-03-anonymous-shares.png", "sha256": "f4ccb197e8356dbb1cdd880b6f60a6a4fac9aaa22cd58a52f5ad81a2a813fc62" },
-    { "src": "/images/htb-active-04-smbclient.png", "sha256": "2decad4dfd0f02dfcda88030f44942f5095c9ce4abe4ec765073836ef55f4e3c" },
-    { "src": "/images/htb-active-05-share-listing.png", "sha256": "cb0555715aaba3de30348671a3eedfbf72c7fe8af496caaec527c1b651e57aad" },
-    { "src": "/images/htb-active-06-policy-download.png", "sha256": "57b2f0f22b9d2efde97b840969567101ef654502cfb4ef7da3881cc1141c5255" },
-    { "src": "/images/htb-active-07-groups-xml.png", "sha256": "b8214c3b8db74a757554b98381981f5b4d79eccc70dbba4d1ba59180832e7121" },
-    { "src": "/images/htb-active-08-gpp-decrypt.png", "sha256": "560425f0ab5bf1d370c4220b0b47365df19cad0171130ba2ed46f2fe8ee6e190" },
-    { "src": "/images/htb-active-09-authenticated-shares.png", "sha256": "29ac5dc8575a9a8220dda3d139ee795b6b0643e8ad493394d07044104c1bcb12" },
-    { "src": "/images/htb-active-10-user-flag.png", "sha256": "588ac39c093242fa1b087d97d467560643cdb91a7398470b8e2e0c761c5db2a6" },
-    { "src": "/images/htb-active-11-ldap-users.png", "sha256": "55054602bc124a157c951ec5d138c6bdf5caeb23558af5b05fc2be3a79989b31" },
-    { "src": "/images/htb-active-12-netexec-users.png", "sha256": "7714449ecff3fd22bef759af0ab6d2ac897ad26e18496bb6be42e97d291ae237" },
-    { "src": "/images/htb-active-13-impacket-users.png", "sha256": "8bc9d139f555fd8c7f2b6d8d9cea72e81cf740ff582b7a0bece3184ee91f59bf" },
-    { "src": "/images/htb-active-14-ldap-spns.png", "sha256": "e81396711f1a1be3785fab22b772e6444b10ef42c16e11adf48204af5958b948" },
-    { "src": "/images/htb-active-15-kerberoast.png", "sha256": "425f9296e53f9e329c97b6258471f1efe5ccdc1e77c30145df5fff949b76e337" },
-    { "src": "/images/htb-active-16-john.png", "sha256": "692dcf555bc3c87979955f9e493bb23eda834e6bac110e09a57b9369686ace39" },
-    { "src": "/images/htb-active-17-cracked-password.png", "sha256": "466609d47287a873ef33e1b7146b7c3a6d6db3dcde736a732406399a2e8ed8be" },
-    { "src": "/images/htb-active-18-administrator.png", "sha256": "b7075ee9f8e379b99465064274dd8f0bdcbf44774f4bd484981c62dff5f12216" }
+    {
+      "src": "/images/htb-active-cover.png",
+      "sha256": "580daa46bcb361d5b19e380c83bda17e85649079b6acaf0d22a7b428d0e1e9f3"
+    },
+    {
+      "src": "/images/htb-active-01-nmap.png",
+      "sha256": "a2bffa1a61f0e838d421162dba537f5a557a6ac738e8f5b5ff8a3630b4ade924"
+    },
+    {
+      "src": "/images/htb-active-02-hosts.png",
+      "sha256": "18e5b1ed9c8b2092c371caf48bde46614fc44c81d5217d9528941e77e87fbc1e"
+    },
+    {
+      "src": "/images/htb-active-03-anonymous-shares.png",
+      "sha256": "f4ccb197e8356dbb1cdd880b6f60a6a4fac9aaa22cd58a52f5ad81a2a813fc62"
+    },
+    {
+      "src": "/images/htb-active-04-smbclient.png",
+      "sha256": "2decad4dfd0f02dfcda88030f44942f5095c9ce4abe4ec765073836ef55f4e3c"
+    },
+    {
+      "src": "/images/htb-active-05-share-listing.png",
+      "sha256": "cb0555715aaba3de30348671a3eedfbf72c7fe8af496caaec527c1b651e57aad"
+    },
+    {
+      "src": "/images/htb-active-06-policy-download.png",
+      "sha256": "57b2f0f22b9d2efde97b840969567101ef654502cfb4ef7da3881cc1141c5255"
+    },
+    {
+      "src": "/images/htb-active-07-groups-xml.png",
+      "sha256": "b8214c3b8db74a757554b98381981f5b4d79eccc70dbba4d1ba59180832e7121"
+    },
+    {
+      "src": "/images/htb-active-08-gpp-decrypt.png",
+      "sha256": "560425f0ab5bf1d370c4220b0b47365df19cad0171130ba2ed46f2fe8ee6e190"
+    },
+    {
+      "src": "/images/htb-active-09-authenticated-shares.png",
+      "sha256": "29ac5dc8575a9a8220dda3d139ee795b6b0643e8ad493394d07044104c1bcb12"
+    },
+    {
+      "src": "/images/htb-active-10-user-flag.png",
+      "sha256": "588ac39c093242fa1b087d97d467560643cdb91a7398470b8e2e0c761c5db2a6"
+    },
+    {
+      "src": "/images/htb-active-11-ldap-users.png",
+      "sha256": "55054602bc124a157c951ec5d138c6bdf5caeb23558af5b05fc2be3a79989b31"
+    },
+    {
+      "src": "/images/htb-active-12-netexec-users.png",
+      "sha256": "7714449ecff3fd22bef759af0ab6d2ac897ad26e18496bb6be42e97d291ae237"
+    },
+    {
+      "src": "/images/htb-active-13-impacket-users.png",
+      "sha256": "8bc9d139f555fd8c7f2b6d8d9cea72e81cf740ff582b7a0bece3184ee91f59bf"
+    },
+    {
+      "src": "/images/htb-active-14-ldap-spns.png",
+      "sha256": "e81396711f1a1be3785fab22b772e6444b10ef42c16e11adf48204af5958b948"
+    },
+    {
+      "src": "/images/htb-active-15-kerberoast.png",
+      "sha256": "425f9296e53f9e329c97b6258471f1efe5ccdc1e77c30145df5fff949b76e337"
+    },
+    {
+      "src": "/images/htb-active-16-john.png",
+      "sha256": "692dcf555bc3c87979955f9e493bb23eda834e6bac110e09a57b9369686ace39"
+    },
+    {
+      "src": "/images/htb-active-17-cracked-password.png",
+      "sha256": "466609d47287a873ef33e1b7146b7c3a6d6db3dcde736a732406399a2e8ed8be"
+    },
+    {
+      "src": "/images/htb-active-18-administrator.png",
+      "sha256": "b7075ee9f8e379b99465064274dd8f0bdcbf44774f4bd484981c62dff5f12216"
+    }
   ]
 }

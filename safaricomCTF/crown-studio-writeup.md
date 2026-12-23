@@ -5,7 +5,7 @@
 > - **Platform / Event:** Safaricom CTF (flags are `safctf{...}`) — assumed from the flag format
 > - **Category:** Web / Cloud (Active Directory Certificate Services, "ADCS ESC1" dressed up as a costume studio)
 > - **Difficulty:** 550 points
-> - **Flag:** `safctf{04fd9ff98e41c5ef8a54da3990126b58}`
+> - **Flag:** `safctf{REDACTED}`
 > - **What the solution actually involved:** Pick the one certificate "design" that lets a low-privilege member request a cert, use it for login, needs no approval, **and lets me fill in whose name goes on the cert**. Request a cert in the name of a privileged account, then present it to get a session and the flag.
 > - **Tools actually used:** `curl`, `unzip`, `base64` (to peek inside the token). No Python needed.
 > - **Dead ends:** Templates locked to the retired `operators` role, and templates that required approval or fixed the subject (Section 8).
@@ -160,7 +160,7 @@ curl -s -X POST http://54.72.82.22:8590/api/session \
 ```
 Expected output:
 ```json
-{"message":"safctf{04fd9ff98e41c5ef8a54da3990126b58}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 What to look for: `"ok":true` and the `safctf{...}` string. If instead you present a cert minted for your *own* name (`visitor@orchard.test`), the session is refused with `"ok":false` — proof that the privilege came from impersonating the custodian.
 
@@ -171,10 +171,10 @@ What to look for: `"ok":true` and the `safctf{...}` string. If instead you prese
 The flag came back **directly in the JSON body** of `POST /api/session`, once the certificate I presented was one minted in the custodian's name:
 
 ```json
-{"message":"safctf{04fd9ff98e41c5ef8a54da3990126b58}","ok":true}
+{"message":"safctf{REDACTED}","ok":true}
 ```
 
-**Flag:** `safctf{04fd9ff98e41c5ef8a54da3990126b58}`
+**Flag:** `safctf{REDACTED}`
 
 To grab just the flag with `jq`:
 ```bash
