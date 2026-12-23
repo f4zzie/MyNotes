@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+import { PROJECTS } from "../lib/projects.mjs";
+---
+<Base seo={{ title: "Projects", description: "Software and security projects by f4zzie: an API reconnaissance platform, secure web and mobile applications, and a compiler." }}>
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">projects</span>
+      <h1 class="mt-4 text-3xl font-bold sm:text-4xl">Projects</h1>
+      <p class="mt-4 max-w-2xl leading-8 text-muted">
+        Software I built, and the security engineering in it. Each card says what the project does
+        today; the repository has the code, tests and documentation.
+      </p>
+      <div class="project-grid mt-10">
+        {PROJECTS.map((p) => (
+          <article class="project-card">
+            <span class="pc-cat">{p.kind}</span>
+            <h2><a href={p.repo} target="_blank" rel="noreferrer">{p.name}</a></h2>
+            <p class="pc-desc">{p.summary}</p>
+            <p class="pc-status"><strong>Status:</strong> {p.status}</p>
+            <div class="pc-meta">{p.stack.map((t) => <span class="tag">{t}</span>)}</div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

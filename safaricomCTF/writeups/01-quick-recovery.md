@@ -1,6 +1,6 @@
 # Quick Recovery — CTF Writeup
 
-> **Assumptions:** CHALLENGE CONTEXT was left blank, so these are my reasonable assumptions: this is a beginner-level *Web / Information Disclosure* challenge on the CTF web service at `http://54.72.82.22:8010`. Flag: `safctf{69f779b5b18bad69606f1926395e7c2a}`. Tools used: browser + `curl`. No dead ends beyond guessing filenames.
+> **Assumptions:** CHALLENGE CONTEXT was left blank, so these are my reasonable assumptions: this is a beginner-level *Web / Information Disclosure* challenge on the CTF web service at `http://54.72.82.22:8010`. Flag: `safctf{REDACTED}`. Tools used: browser + `curl`. No dead ends beyond guessing filenames.
 
 ---
 
@@ -79,7 +79,7 @@ curl -sS http://54.72.82.22:8010/IKnewYouWouldFindThis/flag.txt
 
 **Output:**
 ```
-safctf{69f779b5b18bad69606f1926395e7c2a}
+safctf{REDACTED}
 ```
 
 **What this tells you:** that's the flag, in clear text.
@@ -147,7 +147,7 @@ curl -sS http://54.72.82.22:8010/IKnewYouWouldFindThis/flag.txt
 ```
 Output:
 ```
-safctf{69f779b5b18bad69606f1926395e7c2a}
+safctf{REDACTED}
 ```
 
 ---
@@ -161,7 +161,7 @@ GET http://54.72.82.22:8010/IKnewYouWouldFindThis/flag.txt
 
 It was served in plain text, no encoding or decoding needed:
 ```
-safctf{69f779b5b18bad69606f1926395e7c2a}
+safctf{REDACTED}
 ```
 
 ---

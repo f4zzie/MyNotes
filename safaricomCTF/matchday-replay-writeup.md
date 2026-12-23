@@ -1,6 +1,6 @@
 # Fan Signal Lab / Matchday Replay — CTF Writeup
 
-> **Assumptions made for this writeup:** The CHALLENGE CONTEXT block was not filled in with concrete values (platform, difficulty, tools, dead ends). Where those details were missing I have made a reasonable assumption and stated it explicitly. Specifically: the challenge is called **Matchday Replay**, it was solved on the provided CTF web service, the flag is `safctf{5554fd00-017a-4915-a883-a7ef2639f73b}`, and the "tools actually used" were `curl`, `unzip`, and a short Python one-liner to parse the pcap. All dead ends actually encountered are documented in Section 8.
+> **Assumptions made for this writeup:** The CHALLENGE CONTEXT block was not filled in with concrete values (platform, difficulty, tools, dead ends). Where those details were missing I have made a reasonable assumption and stated it explicitly. Specifically: the challenge is called **Matchday Replay**, it was solved on the provided CTF web service, the flag is `safctf{REDACTED}`, and the "tools actually used" were `curl`, `unzip`, and a short Python one-liner to parse the pcap. All dead ends actually encountered are documented in Section 8.
 
 ---
 
@@ -252,7 +252,7 @@ PY
 
 **Expected output:**
 ```
-safctf{5554fd00-017a-4915-a883-a7ef2639f73b}
+safctf{REDACTED}
 ```
 
 **What this means:** that's the flag in clear text! Notice it starts with `safctf{` and ends with `}` — the same structure you used as a hint in Section 4.
@@ -266,7 +266,7 @@ The web service usually has a `/submit` endpoint. Submit the flag:
 ```bash
 curl -sS -X POST http://54.72.82.22:8450/submit \
   -H 'Content-Type: application/json' \
-  -d '{"answer":"safctf{5554fd00-017a-4915-a883-a7ef2639f73b}"}'
+  -d '{"answer":"safctf{REDACTED}"}'
 ```
 
 **Expected output:**
@@ -286,7 +286,7 @@ The flag did **not** appear as a plain response field. It appeared **inside the 
 2. XOR-ing that with the repeating 12-byte key (`sha256("afterglow-17")[:12]`) reveals:
 
 ```
-safctf{5554fd00-017a-4915-a883-a7ef2639f73b}
+safctf{REDACTED}
 ```
 
 That exact string is the flag. Copy it (including the `safctf{` and `}`) and submit it to `/submit` (or the CTF platform's flag box).

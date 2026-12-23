@@ -44,4 +44,4 @@ The string is **Base64-encoded**.
 
 Decoding it produces:
 
-`csd{W3lc0m3_8aCK_70_adv3N7_2025}`
+`csd{REDACTED}`

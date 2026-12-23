@@ -8,6 +8,8 @@ import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { filterSearchIndex, normalizeSearch } from "../src/lib/search.mjs";
 import { resolvePage } from "./check-links.mjs";
+import { isFieldManualId } from "../src/lib/publish.mjs";
+import { baseline } from "./publication.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(join(here, "..", "dist"));
@@ -18,6 +20,11 @@ const urlArg = process.argv.indexOf("--url");
 const external = urlArg >= 0 ? new URL(process.argv[urlArg + 1]) : null;
 const control = { mode: "full", requests: 0, pending: new Set() };
 const delay = (ms) => new Promise((done) => setTimeout(done, ms));
+// Section sizes come from the published baseline, so unpublishing a note does not break this check.
+const expectedCounts = {
+  notes: baseline.publishedIds.filter(isFieldManualId).length,
+  writeups: baseline.publishedIds.filter((id) => !isFieldManualId(id)).length,
+};
 let server;
 let child;
 let socket;
@@ -193,11 +200,11 @@ async function main() {
   };
   const run = async (name, fn) => { await fn(); console.log(`PASS ${name}`); };
 
-  await run("52/85 initial listings and lazy full-text loading", async () => {
+  await run(`${expectedCounts.notes}/${expectedCounts.writeups} initial listings and lazy full-text loading`, async () => {
     await navigate("/notes/");
     await assertState("notes");
-    assert.equal(ordered.notes.length, 52);
-    assert.equal(ordered.writeups.length, 85);
+    assert.equal(ordered.notes.length, expectedCounts.notes);
+    assert.equal(ordered.writeups.length, expectedCounts.writeups);
     if (!external) assert.equal(control.requests, 0);
   });
   await run("real manual body-only identifiers, AND, phrases, OR, case, and ranking", async () => {
@@ -233,11 +240,11 @@ async function main() {
     await assertState("notes", { q: "DCOnly", cat: "Field Manual", tag: "active-directory" });
     await navigate("/notes/?q=DCOnly&tag=active");
     await assertState("notes", { q: "DCOnly", tag: "active" });
-    await navigate("/notes/?q=loginok.html");
-    assert.deepEqual((await assertState("notes", { q: "loginok.html" })).ids, []);
-    await navigate("/writeups/?q=loginok.html");
-    const state = await assertState("writeups", { q: "loginok.html" });
-    assert.ok(state.ids.includes("htb-writeup/htb-wingdata-writeup"));
+    await navigate("/notes/?q=register.php");
+    assert.deepEqual((await assertState("notes", { q: "register.php" })).ids, []);
+    await navigate("/writeups/?q=register.php");
+    const state = await assertState("writeups", { q: "register.php" });
+    assert.ok(state.ids.includes("picoctf-web-exploitation/sql-map1"));
     assert.ok(state.ids.every((id) => full.get(id).section === "writeups"));
     await click("#reset-search");
     await assertState("writeups");

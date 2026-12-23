@@ -1,6 +1,6 @@
 # JWT Forgery — CTF Writeup
 
-> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: an *API / JWT (JSON Web Token)* challenge on the CTF service at `http://54.72.82.22:8040`. Flag: `safctf{1e4d7bdea93b47c2a813ea5a89f20870}`. Tools used: browser DevTools, `curl`, `base64`. Dead end: trying to crack the real signing secret before noticing the `alg: none` bypass.
+> **Assumptions:** CHALLENGE CONTEXT was blank; these are my assumptions: an *API / JWT (JSON Web Token)* challenge on the CTF service at `http://54.72.82.22:8040`. Flag: `safctf{REDACTED}`. Tools used: browser DevTools, `curl`, `base64`. Dead end: trying to crack the real signing secret before noticing the `alg: none` bypass.
 
 ---
 
@@ -173,7 +173,7 @@ curl -sS http://54.72.82.22:8040/api/admin \
 
 **Expected output:**
 ```json
-{"role":"admin","flag":"safctf{1e4d7bdea93b47c2a813ea5a89f20870}"}
+{"role":"admin","flag":"safctf{REDACTED}"}
 ```
 
 **What this means:** the server **did not verify a signature**, trusted `role:admin`, and returned the flag.
@@ -195,7 +195,7 @@ If you prefer clicking:
 The flag was returned as the **`flag` field** in the JSON body of the response to `GET /api/admin` with the forged `alg:none` admin token:
 
 ```
-safctf{1e4d7bdea93b47c2a813ea5a89f20870}
+safctf{REDACTED}
 ```
 
 ---

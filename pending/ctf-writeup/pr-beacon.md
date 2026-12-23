@@ -36,8 +36,8 @@ where `frag` (8 bytes) and `frag2` (8 bytes) are hidden in `mwenge.png`,
 Validation target: `FLAG_SHA3 = 19f410ef1319a2a8299aac9b20ba9b79103baba16ab1b5dc4ed5e8b65e5c6f3b`.
 
 ## Decoys ruled out
-- `ram.bin` base64 → `r00t{B3nj4m1n_Mkap4_Stad1um_2002_CECAFA}` — **fails** SHA3.
-- `guardian.py` `_hint` rot13 → `r00t{the_torch_was_lit_in_1961}` — **fails** (explicitly a trap).
+- `ram.bin` base64 → `r00t{REDACTED}` — **fails** SHA3.
+- `guardian.py` `_hint` rot13 → `r00t{REDACTED}` — **fails** (explicitly a trap).
 - `ram.bin` also contains `TXOR_KEY=MWENGE`, `xTK=MQ` — misdirection.
 
 ## Steganography analysis (mwenge.png)

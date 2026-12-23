@@ -3,7 +3,8 @@ title: "HTB WingData — Writeup"
 description: "HackTheBox WingData machine writeup chaining vhost discovery, Wing FTP unauthenticated RCE, XML credential extraction, hash cracking, and tarfile privilege escalation."
 category: "HTB Writeup"
 tags: ["hackthebox", "writeup"]
-published: true
+# Unpublished until the machine is confirmed retired (HTB forbids writeups of active machines).
+published: false
 ---
 # HTB WingData — Writeup
 

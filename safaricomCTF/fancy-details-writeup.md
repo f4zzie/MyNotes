@@ -16,7 +16,7 @@ the archive**, and read the flag inside.
 - Category: **Forensics (metadata + crypto)**
 - Difficulty: **Medium (300 points)**
 - Service: `http://54.72.82.22:8210` (event-local; may be offline after the CTF)
-- Flag: `safctf{245ccf0110f6422d41671064cee8da68}`
+- Flag: `safctf{REDACTED}`
 
 The method starts in Section 3 — no spoilers here.
 
@@ -295,10 +295,10 @@ cat flag.txt
 Output:
 
 ```
-safctf{245ccf0110f6422d41671064cee8da68}
+safctf{REDACTED}
 ```
 
-**That's the flag:** `safctf{245ccf0110f6422d41671064cee8da68}`. It came from `flag.txt`
+**That's the flag:** `safctf{REDACTED}`. It came from `flag.txt`
 inside the nested tar, which came from decrypting `archive.tar.gz.enc` with the password
 hidden (ROT13'd) in the photo's EXIF **Artist** field.
 

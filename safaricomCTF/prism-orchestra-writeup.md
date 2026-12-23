@@ -4,7 +4,7 @@
 
 **Prism Orchestra** is a **reverse-engineering ("reversing")** challenge from the Safaricom CTF (safctf), worth **450 points**. **Reversing** means taking a compiled program (where we only have the machine binary, not the source code) and figuring out what it does and how to satisfy it. The challenge gives us two downloads — a small Linux program and a data file it reads — and the **goal** is to find the secret 24-character password the program wants, which makes it print the flag.
 
-The flag is `safctf{406279bd-3201-499f-9a4a-f14e8918eb37}`.
+The flag is `safctf{REDACTED}`.
 
 ## 2. What You Need Before Starting
 
@@ -157,7 +157,7 @@ What/why: on success the program prints the flag as `putchar(KEY[i] XOR password
 XORing the 44-byte KEY with the recovered password yields the flag directly:
 
 ```
-safctf{406279bd-3201-499f-9a4a-f14e8918eb37}
+safctf{REDACTED}
 ```
 
 If you prefer to see the real program say it, you would normally just run `./receipt` and type the password. The one catch: this binary **hard-codes** the path `/app/downloads/score.bin`, so it only runs cleanly from that exact location. On a machine where we couldn't create `/app`, running it is blocked — but it doesn't matter, because our **forward-check already reproduced the binary's own target block**, which is conclusive proof.

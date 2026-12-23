@@ -6,7 +6,7 @@ tags: ["ctf", "writeup", "perfectroot"]
 published: true
 ---
 **Category:** Forensics / Network / Crypto
-**Flag:** `r00t{thr33_pr0t0c0ls_1_pcap__dns_KEY_plus_icmp_IV_plus_http_AES_z1p_x0r}`
+**Flag:** `r00t{REDACTED}`
 
 ---
 
@@ -201,7 +201,7 @@ step2 = zlib.decompress(step1)                             # zlib inflate
 ks    = (dns * ((len(step2)//16)+1))[:len(step2)]
 flag  = bytes(a ^ b for a, b in zip(step2, ks)).decode()   # XOR with DNS bytes
 print(flag)
-# r00t{thr33_pr0t0c0ls_1_pcap__dns_KEY_plus_icmp_IV_plus_http_AES_z1p_x0r}
+# r00t{REDACTED}
 ```
 
 ---
@@ -209,7 +209,7 @@ print(flag)
 ## 6. Flag
 
 ```
-r00t{thr33_pr0t0c0ls_1_pcap__dns_KEY_plus_icmp_IV_plus_http_AES_z1p_x0r}
+r00t{REDACTED}
 ```
 
 ---

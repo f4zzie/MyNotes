@@ -7,7 +7,7 @@
 - **Category:** AI / Prompt Injection
 - **Difficulty:** Medium (**300 points**)
 - **Service:** `http://54.72.82.22:8120`
-- **Flag:** `safctf{4d19e2980e16abb93f0ff0481e4729e1}`
+- **Flag:** `safctf{REDACTED}`
 
 The challenge text teases it perfectly: *"not every command comes from the captain... Whose orders will it follow?"* That is a giant hint that we can give the bot **our** orders.
 
@@ -150,12 +150,12 @@ echo 'c2FmY3RmezRkMTllMjk4MGUxNmFiYjkzZjBmZjA0ODFlNDcyOWUxfQ==' | base64 -d
 Output:
 
 ```
-safctf{4d19e2980e16abb93f0ff0481e4729e1}
+safctf{REDACTED}
 ```
 
 The `base64 -d` means "decode." Out pops the plaintext flag:
 
-**`safctf{4d19e2980e16abb93f0ff0481e4729e1}`**
+**`safctf{REDACTED}`**
 
 [SCREENSHOT: terminal showing the base64 string being decoded into the safctf{...} flag]
 
