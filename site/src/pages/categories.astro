@@ -2,9 +2,10 @@
 import Base from "../layouts/Base.astro";
 import Panel from "../components/Panel.astro";
 import { SITE, CATEGORY_META, slugifyCategory } from "../lib/site.mjs";
-import { getArchiveNotes, groupByCategory } from "../lib/notes.mjs";
+import { getArchiveNotes, groupByCategory, getSiteStats } from "../lib/notes.mjs";
 
 const notes = await getArchiveNotes();
+const stats = await getSiteStats();
 const byCat = groupByCategory(notes);
 const categories = [...byCat.keys()].sort((a, b) => a.localeCompare(b));
 
@@ -17,13 +18,13 @@ const jsonLd = [{
 }];
 ---
 <Base
-  seo={{ title: "Categories", description: `Browse ${notes.length} cybersecurity writeups across ${categories.length} research categories.`, jsonLd }}
+  seo={{ title: "Categories", description: `Browse ${stats.published} published notes (${stats.writeups} writeups and ${stats.fieldManual} field-manual pages) across ${categories.length} categories.`, jsonLd }}
   footer={{ noteCount: notes.length, categoryCount: categories.length }}
 >
   <div class="page-head">
     <span class="eyebrow">categories</span>
     <h1>Categories</h1>
-    <p>{categories.length} tracks, {notes.length} writeups in total.</p>
+    <p>{categories.length} categories, {stats.published} published notes: {stats.writeups} writeups and {stats.fieldManual} field-manual pages.</p>
   </div>
 
   {categories.length === 0 ? (
