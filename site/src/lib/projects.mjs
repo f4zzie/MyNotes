@@ -34,7 +34,7 @@ export const PROJECTS = [
   {
     name: "AgriTrack",
     kind: "Application",
-    repo: "https://github.com/f4zzie/agri_app",
+    repo: "https://github.com/f4zzie/agritrack",
     summary:
       "Farmer-to-buyer marketplace with a written threat model, CSRF protection, ownership checks in every query, hashed reset tokens and login throttling.",
     stack: ["PHP", "MariaDB", "Docker"],
@@ -44,7 +44,7 @@ export const PROJECTS = [
   {
     name: "Kite",
     kind: "Compiler",
-    repo: "https://github.com/f4zzie/CompilerLanguage",
+    repo: "https://github.com/f4zzie/kite-compiler",
     summary:
       "A statically typed teaching language with a C++20 compiler and stack bytecode VM, built as a compiler-course team project; the parser is fuzz-tested.",
     stack: ["C++20", "CMake"],
