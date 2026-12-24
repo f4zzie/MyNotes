@@ -12,11 +12,21 @@ export const PROJECTS = [
     featured: true,
   },
   {
+    name: "CampusSwap",
+    kind: "Application",
+    repo: "https://github.com/f4zzie/campusSwap",
+    summary:
+      "Campus marketplace on Flutter and Firebase. Firestore rules keep profile data private, check campus email domains (failing closed), and enforce ownership on swaps, counters and notifications.",
+    stack: ["Flutter", "Dart", "Firebase"],
+    status: "Working, with CI; the security rules are tested on the Firebase emulator.",
+    featured: true,
+  },
+  {
     name: "Soko Bei",
     kind: "Application",
     repo: "https://github.com/f4zzie/soko-bei",
     summary:
-      "Crowdsourced Kenyan market prices: a Ktor API on Cassandra and MongoDB with OTP and JWT authentication, and an offline-first Android app.",
+      "Crowdsourced Kenyan market prices: a Ktor API on Cassandra and MongoDB with one-time-code sign-in and rotating refresh tokens, and an offline-first Android app.",
     stack: ["Kotlin", "Ktor", "Jetpack Compose", "Cassandra"],
     status: "Working, with CI.",
     featured: true,
@@ -24,9 +34,9 @@ export const PROJECTS = [
   {
     name: "AgriTrack",
     kind: "Application",
-    repo: "https://github.com/f4zzie/agri_app",
+    repo: "https://github.com/f4zzie/agritrack",
     summary:
-      "Farmer-to-buyer marketplace with CSRF protection, ownership checks in every query, hashed reset tokens and login throttling.",
+      "Farmer-to-buyer marketplace with a written threat model, CSRF protection, ownership checks in every query, hashed reset tokens and login throttling.",
     stack: ["PHP", "MariaDB", "Docker"],
     status: "Working, with CI.",
     featured: true,
@@ -34,9 +44,9 @@ export const PROJECTS = [
   {
     name: "Kite",
     kind: "Compiler",
-    repo: "https://github.com/f4zzie/CompilerLanguage",
+    repo: "https://github.com/f4zzie/kite-compiler",
     summary:
-      "A statically typed teaching language with a C++20 compiler and stack bytecode VM, built by a team of three; the parser is fuzz-tested.",
+      "A statically typed teaching language with a C++20 compiler and stack bytecode VM, built as a compiler-course team project; the parser is fuzz-tested.",
     stack: ["C++20", "CMake"],
     status: "Complete (v1.0.1).",
     featured: true,
