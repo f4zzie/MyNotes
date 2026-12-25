@@ -1,48 +1,64 @@
 ---
 import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
 import NoteListing from "../../components/NoteListing.astro";
 import { SITE } from "../../lib/site.mjs";
-import { getFieldManualNotes, groupByCategory } from "../../lib/notes.mjs";
+import { getFieldManualNotes, sectionGroups, phaseLabel, plural } from "../../lib/notes.mjs";
 
-// Notes section = the CPTS field manual, listed in vault order (phase folders).
+// Field Manual = the CPTS field manual, listed in vault order (phase folders).
 const notes = (await getFieldManualNotes()).sort((a, b) => a.id.localeCompare(b.id));
 const hub = notes.find((n) => n.id === "field-manual");
-const phases = new Set(notes.map((n) => n.id.split("/")[1]).filter((p) => /^\d+-/.test(p || "")));
-const categoryCount = groupByCategory(notes).size;
+const groups = hub ? sectionGroups(notes, hub) : [];
+const phases = groups.filter((g) => g.hub && phaseLabel(g.key));
+const loose = groups.find((g) => g.key === null);
 
 const jsonLd = [{
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "Notes — CPTS Field Manual",
+  name: "Field Manual: CPTS and internal penetration testing",
   url: `${SITE.url}/notes/`,
-  description: "The CPTS & internal pentesting field manual by f4zzie: phase-by-phase checklists, commands and methodology.",
-  hasPart: notes.slice(0, 50).map((n) => ({
-    "@type": "TechArticle",
-    headline: n.data.title,
-    url: `${SITE.url}${n.url}`,
-  })),
+  description: "A phase-by-phase field manual for internal penetration testing: enumeration, exploitation, privilege escalation, lateral movement, procedures and tooling.",
+  hasPart: notes.slice(0, 50).map((n) => ({ "@type": "TechArticle", headline: n.data.title, url: `${SITE.url}${n.url}` })),
 }];
 ---
-<Base
-  seo={{ title: "Notes — CPTS Field Manual", description: `The CPTS field manual: ${notes.length} pages across ${phases.size} phases of internal penetration testing — enumeration, exploitation, privilege escalation, lateral movement, procedures and tooling.`, jsonLd }}
-  footer={{ noteCount: notes.length, categoryCount }}
->
-  <section class="border-b border-border bg-surface py-10">
-    <div class="container">
-      <span class="eyebrow">notes</span>
-      <h1 class="mt-2 text-3xl font-bold sm:text-4xl">./notes</h1>
-      <p class="mt-3 max-w-2xl text-muted">
-        The CPTS &amp; internal pentesting field manual: {notes.length} pages across {phases.size} phases.
-        Search titles, headings, commands, and full note content, or start from the phase-by-phase map.
-      </p>
-      {hub && (
-        <div class="mt-5 flex flex-wrap gap-3">
-          <a href={hub.url} class="btn btn-primary">Open the field manual hub →</a>
-          <a href="/writeups" class="btn btn-outline">Looking for writeups?</a>
-        </div>
-      )}
+<Base seo={{ title: "Field Manual: CPTS and internal penetration testing", description: `A field manual for internal penetration testing: ${notes.length} pages across ${phases.length} phases, from enumeration and exploitation to lateral movement, procedures and tooling.`, jsonLd }}>
+  <PageHero label="Field Manual" grid={true}
+    title="A working manual for internal penetration tests"
+    lede={`${plural(notes.length, "page")} of methodology, commands and checklists, organised by phase and following the HTB CPTS path. These are study notes: reference material, not original research.`}>
+    {hub && (
+      <div class="actions">
+        <a href={hub.url} class="btn btn-primary">Start at the overview</a>
+        {loose?.items.find((i) => i.note.id.endsWith("cpts-exam-playbook")) && <a href="/notes/field-manual/cpts-exam-playbook/" class="btn">Exam playbook</a>}
+      </div>
+    )}
+  </PageHero>
+
+  <section class="band-tight" aria-labelledby="phases-title">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="phases-title">Phases</h2><span class="meta">Read in order, or jump to a phase</span></div>
+      <ol class="phase-grid">
+        {phases.map((g) => (
+          <li>
+            <span class="n" aria-hidden="true">{phaseLabel(g.key)}</span>
+            <h3><a href={g.hub.url}>{g.hub.data.title}</a></h3>
+            <p>{g.hub.data.description}</p>
+            <p class="meta" style="margin-top:.5rem">{plural(g.items.length, "page")}</p>
+          </li>
+        ))}
+        {loose && loose.items.length > 0 && (
+          <li>
+            <span class="n" aria-hidden="true">+</span>
+            <h3><a href={loose.items[0].note.url}>Playbooks and tracking</a></h3>
+            <p>{loose.items.map((i) => i.note.data.title).join(", ")}.</p>
+          </li>
+        )}
+      </ol>
     </div>
   </section>
 
-  <NoteListing notes={notes} dir="./notes" placeholder="Search Notes — e.g. RBCD, DCOnly, Kerberos double-hop" />
+  <section aria-labelledby="search-title">
+    <div class="wrap"><div class="sec-head" style="margin-bottom:0;border-bottom:0"><h2 id="search-title">Search the manual</h2></div></div>
+    <NoteListing notes={notes} dir="./notes" placeholder="Search the manual: RBCD, DCOnly, Kerberos double-hop, ligolo"
+      suggestions={["kerberos", "pivoting", "privilege escalation", "netexec"]} />
+  </section>
 </Base>

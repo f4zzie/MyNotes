@@ -15,6 +15,7 @@ export function createSearchEntry(note) {
     id,
     url,
     title,
+    description: data.description || "",
     category,
     tags,
     section: isFieldManualId(id) ? "notes" : "writeups",

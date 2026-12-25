@@ -2,197 +2,227 @@
 import { groupByCategory } from "../lib/notes.mjs";
 import { createSearchEntry } from "../lib/search.mjs";
 
-const { notes, placeholder, dir } = Astro.props;
+// Searchable, filterable list of notes. The ids, data attributes and status wording are a
+// contract with scripts/check-search-browser.mjs; change them together.
+const { notes, placeholder, dir, suggestions = [] } = Astro.props;
 const byCat = groupByCategory(notes);
-const categories = [...byCat.keys()];
+const categories = [...byCat.keys()].sort((a, b) => byCat.get(b).length - byCat.get(a).length || a.localeCompare(b));
 const allTags = [...new Set(notes.flatMap((n) => n.data.tags || []))].sort();
+const sectionName = dir === "./notes" ? "the Field Manual" : "Research";
+const fmt = (d) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 ---
-  <section class="section" data-note-listing>
-    <div class="container">
+<section data-note-listing>
+  <div class="wrap">
+    <div class="finder">
       <form role="search" method="get" action={Astro.url.pathname}>
-        <label for="note-search" class="sr-only">Search {dir === "./notes" ? "Notes" : "Writeups"}</label>
-        <input
-          id="note-search"
-          name="q"
-          type="search"
-          placeholder={placeholder}
-          class="search-input"
-          aria-controls="note-grid"
-          aria-describedby="search-help search-status"
-        />
+        <label for="note-search" class="sr-only">Search {sectionName}</label>
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="note-search" name="q" type="search" placeholder={placeholder} class="search-input"
+            autocomplete="off" spellcheck="false" aria-controls="note-grid" aria-describedby="search-help search-status" />
+        </div>
+        <button type="submit" class="sr-only">Search</button>
       </form>
-      <p id="search-help" class="mt-3 text-sm text-muted">Search titles, headings, commands, and note content. Multiple words match together; use quotes for a phrase or | for alternatives.</p>
-      <p id="search-status" class="mt-2 text-sm text-muted" role="status" aria-live="polite">{notes.length} notes</p>
-      <div id="search-warning" class="mt-3 text-sm text-muted" style="display:none" role="status">
-        Full-text search could not load. Results currently use titles, tags, and descriptions.
-        <button type="button" id="retry-search" class="filter-pill">Retry search</button>
-      </div>
-      <noscript><p class="mt-3 text-sm text-muted">Search and filters require JavaScript. All entries remain listed below.</p></noscript>
+      <p id="search-help" class="status-line">Matches titles, headings, commands and full text, including partial words. Several words must all match; use "quotes" for a phrase and | for either.</p>
 
-      <div class="mt-5 flex flex-wrap gap-2" id="filter-bar">
-        <button type="button" class="filter-pill active" data-cat="all" aria-pressed="true">All ({notes.length})</button>
+      <div class="finder-row">
+        <p id="search-status" class="status-line" role="status" aria-live="polite">{notes.length} notes</p>
+        <button type="button" id="reset-search" class="text-btn">Clear search and filters</button>
+      </div>
+      <!-- Filled by script only: text readers and crawlers that run no JavaScript used to show
+           this fallback message as if search had failed. -->
+      <div id="search-warning" class="notice" style="display:none" role="status"></div>
+      <noscript><p class="status-line">Search and filters need JavaScript. Every entry is listed below.</p></noscript>
+
+      <div class="pill-row" id="filter-bar" role="group" aria-label="Filter by category" hidden={categories.length < 2}>
+        <button type="button" class="filter-pill active" data-cat="all" aria-pressed="true">All <span class="n">{notes.length}</span></button>
         {categories.map((c) => (
-          <button type="button" class="filter-pill" data-cat={c} aria-pressed="false">{c} ({byCat.get(c).length})</button>
+          <button type="button" class="filter-pill" data-cat={c} aria-pressed="false">{c} <span class="n">{byCat.get(c).length}</span></button>
         ))}
       </div>
 
-      <div id="tag-bar" class="mt-3 flex flex-wrap gap-2">
-        <button type="button" class="filter-pill active" data-tag="all" aria-pressed="true">All tags</button>
-        {allTags.map((t) => (
-          <button type="button" class="filter-pill" data-tag={t.toLowerCase()} aria-pressed="false">{t}</button>
-        ))}
-      </div>
+      <details class="tag-drawer" id="tag-drawer">
+        <summary>Filter by tag <span class="status-line" id="tag-summary">{allTags.length} tags</span></summary>
+        <div id="tag-bar" class="pill-row" role="group" aria-label="Filter by tag">
+          <button type="button" class="filter-pill active" data-tag="all" aria-pressed="true">All tags</button>
+          {allTags.map((t) => (
+            <button type="button" class="filter-pill" data-tag={t.toLowerCase()} aria-pressed="false">{t}</button>
+          ))}
+        </div>
+      </details>
+    </div>
 
-      <button type="button" id="reset-search" class="filter-pill mt-3">Reset search and filters</button>
-      <p id="empty" class="mt-10 text-center text-muted" style="display:none">// no notes match your search.</p>
-
-      <div id="note-grid" class="feed mt-6">
-        {notes.length === 0 && (
-          <div class="empty-state"><p class="es-line">$ ls {dir}</p><p class="es-msg">// nothing published here yet — the vault is being rebuilt.</p></div>
-        )}
-        {notes.map((n) => (
-          <a
-            href={n.url}
-            class="note-item post-row"
-            data-id={n.id}
-            data-entry={JSON.stringify(createSearchEntry({ ...n, body: "" }))}
-          >
-            <span class="post-date">{n.data.date ? new Date(n.data.date).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "2-digit" }) : "——"}</span>
-            <div class="post-main">
-              <span class="post-cat">{n.data.category}</span>
-              <span class="post-title">{n.data.title}</span>
-              {n.data.description && <p class="post-desc">{n.data.description}</p>}
-              {n.data.tags?.length > 0 && (
-                <div class="post-tags">{n.data.tags.slice(0, 5).map((t) => <span class="tag">{t}</span>)}</div>
-              )}
-            </div>
-          </a>
-        ))}
+    <div id="empty" class="empty-state" style="display:none">
+      <h2>Nothing in {sectionName} matches <span id="empty-q"></span></h2>
+      <p>Try fewer or shorter words (search matches parts of words), remove a filter, or try one of these:</p>
+      <div class="pill-row">
+        {suggestions.map((s) => <a class="filter-pill" href={`${Astro.url.pathname}?q=${encodeURIComponent(s)}`}>{s}</a>)}
+        <a class="filter-pill" href="/categories/">All categories</a>
+        <a class="filter-pill" href={dir === "./notes" ? "/writeups/" : "/notes/"}>{dir === "./notes" ? "Search Research instead" : "Search the Field Manual instead"}</a>
       </div>
     </div>
-  </section>
 
-   <script>
-    import { filterSearchIndex, normalizeSearch, readSearchState, searchStateUrl } from "../lib/search.mjs";
+    <div id="note-grid" class="entries">
+      {notes.length === 0 && (
+        <div class="empty-state"><h2>Nothing published here yet</h2><p>New entries appear here as soon as they are published.</p></div>
+      )}
+      {notes.map((n) => (
+        <a href={n.url} class="note-item entry" data-id={n.id} data-entry={JSON.stringify(createSearchEntry({ ...n, body: "" }))}>
+          <span class="when">{n.data.date ? <time datetime={new Date(n.data.date).toISOString().slice(0, 10)}>{fmt(n.data.date)}</time> : n.data.category}</span>
+          <span>
+            {n.data.date && <span class="kicker"><span class="cat">{n.data.category}</span></span>}
+            <span class="title">{n.data.title}</span>
+            {n.data.description && <span class="desc" style="display:-webkit-box">{n.data.description}</span>}
+            {n.data.tags?.length > 0 && (
+              <span class="tags">{n.data.tags.slice(0, 5).map((t) => <span class="tag">{t}</span>)}</span>
+            )}
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
 
-    (function () {
-      const root = document.querySelector("[data-note-listing]");
-      if (!root) return;
-      const search = root.querySelector<HTMLInputElement>("#note-search");
-      const form = root.querySelector("form");
-      const grid = root.querySelector<HTMLElement>("#note-grid");
-      const items = Array.from(root.querySelectorAll<HTMLElement>(".note-item"));
-      const byId = new Map(items.map((item) => [item.dataset.id, item]));
-      const pills = Array.from(root.querySelectorAll<HTMLButtonElement>("#filter-bar .filter-pill"));
-      const tagPills = Array.from(root.querySelectorAll<HTMLButtonElement>("#tag-bar .filter-pill"));
-      const empty = root.querySelector<HTMLElement>("#empty");
-      const status = root.querySelector<HTMLElement>("#search-status");
-      const warning = root.querySelector<HTMLElement>("#search-warning");
-      let state = readSearchState(location.search);
-      let index = items.map((item) => JSON.parse(item.dataset.entry));
-      let indexState = "metadata";
+<script>
+  import { filterSearchIndex, normalizeSearch, readSearchState, searchStateUrl } from "../lib/search.mjs";
 
-      function select(group, buttons, value) {
-        for (const button of buttons) {
-          const active = normalizeSearch(button.dataset[group]) === normalizeSearch(value);
-          button.classList.toggle("active", active);
-          button.setAttribute("aria-pressed", String(active));
-        }
+  (function () {
+    const root = document.querySelector("[data-note-listing]");
+    if (!root) return;
+    const search = root.querySelector<HTMLInputElement>("#note-search");
+    const form = root.querySelector("form");
+    const grid = root.querySelector<HTMLElement>("#note-grid");
+    const items = Array.from(root.querySelectorAll<HTMLElement>(".note-item"));
+    const byId = new Map(items.map((item) => [item.dataset.id, item]));
+    const pills = Array.from(root.querySelectorAll<HTMLButtonElement>("#filter-bar .filter-pill"));
+    const tagPills = Array.from(root.querySelectorAll<HTMLButtonElement>("#tag-bar .filter-pill"));
+    const drawer = root.querySelector<HTMLDetailsElement>("#tag-drawer");
+    const tagSummary = root.querySelector<HTMLElement>("#tag-summary");
+    const empty = root.querySelector<HTMLElement>("#empty");
+    const emptyQ = root.querySelector<HTMLElement>("#empty-q");
+    const status = root.querySelector<HTMLElement>("#search-status");
+    const warning = root.querySelector<HTMLElement>("#search-warning");
+    const warningText = document.createElement("span");
+    warningText.textContent = "Full-text search could not load, so results match titles, tags and descriptions only. ";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.id = "retry-search";
+    retry.className = "text-btn";
+    retry.textContent = "Try again";
+    warning.append(warningText, retry);
+    let state = readSearchState(location.search);
+    let index = items.map((item) => JSON.parse(item.dataset.entry));
+    let indexState = "metadata";
+
+    function select(group, buttons, value) {
+      for (const button of buttons) {
+        const active = normalizeSearch(button.dataset[group]) === normalizeSearch(value);
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
       }
+    }
 
-      function loadIndex() {
-        indexState = "loading";
-        const controller = new AbortController();
-        const timeout = window.setTimeout(() => controller.abort(), 10000);
-        fetch("/search-index.json", { cache: "no-cache", signal: controller.signal })
-          .then((response) => {
-            if (!response.ok) throw new Error("Search index unavailable");
-            return response.json();
-          })
-          .then((entries) => {
-            if (!Array.isArray(entries)) throw new Error("Invalid search index");
-            const full = new Map(entries.map((entry) => [entry.id, entry]));
-            if (full.size !== entries.length) throw new Error("Duplicate search entries");
-            if (items.some((item) => {
-              const entry = full.get(item.dataset.id);
-              return !entry || typeof entry.text !== "string" || typeof entry.metadata !== "string" ||
-                typeof entry.title !== "string" || typeof entry.category !== "string" ||
-                !Array.isArray(entry.tags) || entry.tags.some((tag) => typeof tag !== "string") ||
-                entry.url !== item.getAttribute("href") ||
-                entry.section !== JSON.parse(item.dataset.entry).section;
-            })) throw new Error("Incomplete search index");
-            index = items.map((item) => full.get(item.dataset.id));
-            indexState = "full";
-            warning.style.display = "none";
-            apply("none");
-          })
-          .catch(() => {
-            indexState = "failed";
-            warning.style.display = "";
-            apply("none");
-          })
-          .finally(() => window.clearTimeout(timeout));
-      }
-
-      function apply(historyMode = "replace") {
-        state.q = search.value;
-        if (state.q.trim() && indexState === "metadata") loadIndex();
-        const results = filterSearchIndex(index, state);
-        const visible = new Set(results.map((entry) => entry.id));
-        for (const item of items) {
-          const show = visible.has(item.dataset.id);
-          item.hidden = !show;
-          item.style.display = show ? "" : "none";
-        }
-        grid.append(...results.map((entry) => byId.get(entry.id)));
-        const loading = Boolean(state.q.trim()) && indexState === "loading";
-        grid.setAttribute("aria-busy", String(loading));
-        empty.style.display = results.length > 0 || loading ? "none" : "";
-        status.textContent = loading ? "Loading full-text search…" : `${results.length} of ${items.length} notes match`;
-        select("cat", pills, state.cat);
-        select("tag", tagPills, state.tag);
-        const url = searchStateUrl(location.href, state);
-        if (historyMode !== "none" && url !== `${location.pathname}${location.search}${location.hash}`) {
-          if (historyMode === "push") history.pushState(null, "", url);
-          else history.replaceState(null, "", url);
-        }
-      }
-
-      function restore() {
-        state = readSearchState(location.search);
-        search.value = state.q;
-        apply("none");
-      }
-
-      search.addEventListener("input", () => apply());
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        apply("push");
-      });
-      pills.forEach((p) =>
-        p.addEventListener("click", () => {
-          state.cat = p.dataset.cat;
-          apply("push");
+    function loadIndex() {
+      indexState = "loading";
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 10000);
+      fetch("/search-index.json", { cache: "no-cache", signal: controller.signal })
+        .then((response) => {
+          if (!response.ok) throw new Error("Search index unavailable");
+          return response.json();
         })
-      );
-      tagPills.forEach((p) =>
-        p.addEventListener("click", () => {
-          state.tag = p.dataset.tag;
-          apply("push");
+        .then((entries) => {
+          if (!Array.isArray(entries)) throw new Error("Invalid search index");
+          const full = new Map(entries.map((entry) => [entry.id, entry]));
+          if (full.size !== entries.length) throw new Error("Duplicate search entries");
+          if (items.some((item) => {
+            const entry = full.get(item.dataset.id);
+            return !entry || typeof entry.text !== "string" || typeof entry.metadata !== "string" ||
+              typeof entry.title !== "string" || typeof entry.category !== "string" ||
+              !Array.isArray(entry.tags) || entry.tags.some((tag) => typeof tag !== "string") ||
+              entry.url !== item.getAttribute("href") ||
+              entry.section !== JSON.parse(item.dataset.entry).section;
+          })) throw new Error("Incomplete search index");
+          index = items.map((item) => full.get(item.dataset.id));
+          indexState = "full";
+          warning.style.display = "none";
+          apply("none");
         })
-      );
-      root.querySelector("#reset-search").addEventListener("click", () => {
-        state = { q: "", cat: "all", tag: "all" };
-        search.value = "";
+        .catch(() => {
+          indexState = "failed";
+          warning.style.display = "";
+          apply("none");
+        })
+        .finally(() => window.clearTimeout(timeout));
+    }
+
+    function apply(historyMode = "replace") {
+      state.q = search.value;
+      if (state.q.trim() && indexState === "metadata") loadIndex();
+      const results = filterSearchIndex(index, state);
+      const visible = new Set(results.map((entry) => entry.id));
+      for (const item of items) {
+        const show = visible.has(item.dataset.id);
+        item.hidden = !show;
+        item.style.display = show ? "" : "none";
+      }
+      grid.append(...results.map((entry) => byId.get(entry.id)));
+      const loading = Boolean(state.q.trim()) && indexState === "loading";
+      grid.setAttribute("aria-busy", String(loading));
+      empty.style.display = results.length > 0 || loading ? "none" : "";
+      emptyQ.textContent = state.q.trim() ? `“${state.q.trim()}”` : "these filters";
+      status.textContent = loading ? "Loading full-text search…" : `${results.length} of ${items.length} notes match`;
+      select("cat", pills, state.cat);
+      select("tag", tagPills, state.tag);
+      const tagActive = normalizeSearch(state.tag) !== "all";
+      tagSummary.textContent = tagActive ? `#${state.tag}` : `${tagPills.length - 1} tags`;
+      if (tagActive && !drawer.open) drawer.open = true;
+      const url = searchStateUrl(location.href, state);
+      if (historyMode !== "none" && url !== `${location.pathname}${location.search}${location.hash}`) {
+        if (historyMode === "push") history.pushState(null, "", url);
+        else history.replaceState(null, "", url);
+      }
+    }
+
+    function restore() {
+      state = readSearchState(location.search);
+      search.value = state.q;
+      apply("none");
+    }
+
+    search.addEventListener("input", () => apply());
+    // Start downloading the full-text index as soon as someone focuses the box, so it is
+    // usually ready by the time they finish typing (it is large on a slow connection).
+    search.addEventListener("focus", () => { if (indexState === "metadata") loadIndex(); }, { once: true });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      apply("push");
+    });
+    pills.forEach((p) =>
+      p.addEventListener("click", () => {
+        state.cat = p.dataset.cat;
         apply("push");
-      });
-      root.querySelector("#retry-search").addEventListener("click", () => {
-        warning.style.display = "none";
-        indexState = "metadata";
-        loadIndex();
-        apply("none");
-      });
-      window.addEventListener("popstate", restore);
-      restore();
-    })();
-   </script>
+      })
+    );
+    tagPills.forEach((p) =>
+      p.addEventListener("click", () => {
+        state.tag = p.dataset.tag;
+        apply("push");
+      })
+    );
+    root.querySelector("#reset-search").addEventListener("click", () => {
+      state = { q: "", cat: "all", tag: "all" };
+      search.value = "";
+      apply("push");
+      search.focus();
+    });
+    retry.addEventListener("click", () => {
+      warning.style.display = "none";
+      indexState = "metadata";
+      loadIndex();
+      apply("none");
+    });
+    window.addEventListener("popstate", restore);
+    restore();
+  })();
+</script>

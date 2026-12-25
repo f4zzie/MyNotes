@@ -1,0 +1,16 @@
+---
+// One research or field-manual entry in an editorial list.
+const { note, showSection = false } = Astro.props;
+const isManual = note.id === "field-manual" || note.id.startsWith("field-manual/");
+const date = note.data.date ? new Date(note.data.date) : null;
+---
+<li class="entry">
+  <span class="when">{date ? <time datetime={date.toISOString().slice(0, 10)}>{date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</time> : note.data.category}</span>
+  <div>
+    {(date || showSection) && (
+      <div class="kicker"><span class="cat">{showSection ? (isManual ? "Field Manual" : "Research") : note.data.category}</span>{showSection && date && <span class="meta">{note.data.category}</span>}</div>
+    )}
+    <a href={note.url} class="title">{note.data.title}</a>
+    {note.data.description && <p class="desc">{note.data.description}</p>}
+  </div>
+</li>

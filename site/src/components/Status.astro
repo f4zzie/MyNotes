@@ -1,0 +1,6 @@
+---
+import { STATUS_LABEL } from "../lib/projects.mjs";
+// A status marker carries its meaning in words; the dot only repeats it.
+const { state, text } = Astro.props;
+---
+<span class="status" data-state={state}>{text || STATUS_LABEL[state] || state}</span>
