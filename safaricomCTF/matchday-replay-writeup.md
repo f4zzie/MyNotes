@@ -212,7 +212,7 @@ idx=2 len=7 payload=b4e83f2a3822e2
 idx=5 len=7 payload=72e9c7bda33828
 ...
 REASSEMBLED (44 bytes):
-ac95e2a67b7d7476fafbb326bbc4b4e83f2a3822e2fabe71ead9e5fd37282222f8abe172e9c7bda338286d3e
+[44 bytes redacted: the key below decrypts them to the flag]
 ```
 
 **What this means:** after sorting the 7 chunks by index you get a **44-byte blob** of apparently-random data. A flag this shape (`safctf{` + a UUID-style body) is about 44 characters long, which is a great sign this is the encrypted flag.
@@ -243,8 +243,7 @@ python3 - <<'PY'
 import hashlib
 key = hashlib.sha256(b"afterglow-17").digest()[:12]   # 12-byte key
 blob = bytes.fromhex(
-  "ac95e2a67b7d7476fafbb326bbc4b4e83f2a3822e2fabe71ead9e5fd"
-  "37282222f8abe172e9c7bda338286d3e")
+  "<the 44 redacted bytes>")
 pt = bytes(b ^ key[i % len(key)] for i, b in enumerate(blob))
 print(pt.decode())
 PY

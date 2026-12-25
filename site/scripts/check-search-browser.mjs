@@ -66,6 +66,16 @@ async function startServer() {
     const file = resolvePage(dist, url.pathname);
     if (!file || relative(dist, file).startsWith("..")) { response.writeHead(404).end("Not found"); return; }
     response.setHeader("Content-Type", types[extname(file)] || "application/octet-stream");
+    if (control.streamHtml && extname(file) === ".html") {
+      // Stop just inside the listing section, then send the rest once the test has seen that state.
+      const html = readFileSync(file, "utf8");
+      const start = html.indexOf("<section data-note-listing");
+      if (start < 0) { response.writeHead(500).end("no listing section to split"); return; }
+      const cut = html.indexOf(">", start) + 1;
+      response.write(html.slice(0, cut));
+      control.finishHtml = () => response.end(html.slice(cut));
+      return;
+    }
     response.end(readFileSync(file));
   });
   server.listen(0, "127.0.0.1");
@@ -132,9 +142,11 @@ async function evaluate(expression) {
   return result.result.value;
 }
 
+// Null until the document is fully parsed: while HTML is still arriving, the listing <section>
+// can exist before the search box, grid and status inside it do.
 const snapshot = () => evaluate(`(() => {
   const root = document.querySelector('[data-note-listing]');
-  if (!root) return null;
+  if (!root || document.readyState === 'loading') return null;
   const items = [...root.querySelectorAll('.note-item')];
   return {
     path: location.pathname, search: location.search, q: root.querySelector('#note-search').value,
@@ -207,6 +219,18 @@ async function main() {
     assert.equal(ordered.writeups.length, expectedCounts.writeups);
     if (!external) assert.equal(control.requests, 0);
   });
+  if (!external) await run("a partly received page is not ready, and works once the rest arrives", async () => {
+    control.streamHtml = true;
+    await call("Page.navigate", { url: `${origin}/writeups/` }, session);
+    await waitFor(() => evaluate("location.pathname === '/writeups/' && Boolean(document.querySelector('[data-note-listing]'))"), "partial listing parsed");
+    assert.equal(await evaluate("document.readyState"), "loading");
+    assert.equal(await evaluate("document.querySelector('#note-grid')"), null);
+    assert.equal(await snapshot(), null);
+    control.streamHtml = false;
+    control.finishHtml();
+    await assertState("writeups");
+    await navigate("/notes/");
+  });
   await run("real manual body-only identifiers, AND, phrases, OR, case, and ranking", async () => {
     assert.ok(ordered.notes.some((entry) => entry.text.includes("dconly") && !entry.metadata.includes("dconly")));
     for (const q of ["DCOnly", "msDS-AllowedToActOnBehalfOfOtherIdentity", "Kerberos DCOnly", '"Kerberos double-hop"', 'RBCD | "Kerberos double-hop"', "ＤＣＯｎｌｙ", "Pivoting"]) {
@@ -272,6 +296,142 @@ async function main() {
     assert.ok(state.ids.includes(id));
     await click(`.note-item[data-id="${id}"]`);
     await waitFor(() => evaluate(`location.pathname === ${JSON.stringify(full.get(id).url)} && Boolean(document.querySelector('article .prose'))`), "detail link navigation");
+  });
+
+  await run("phone and tablet layouts keep results and no-results feedback by the search box", async () => {
+    try {
+      for (const screen of [{ width: 390, height: 844 }, { width: 1024, height: 768 }]) for (const [section, q, found] of [["writeups", "kerberoasting", true], ["writeups", "zzqqxx", false], ["notes", "DCOnly", true], ["notes", "zzqqxx", false]]) {
+        await call("Emulation.setDeviceMetricsOverride", { ...screen, deviceScaleFactor: 1, mobile: true }, session);
+        await navigate(`/${section}/`);
+        await type(q);
+        const state = await assertState(section, { q });
+        assert.equal(state.ids.length > 0, found);
+        const target = found ? ".note-item:not([hidden])" : "#empty h2";
+        const box = () => evaluate(`(() => {
+          const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+          const input = rect('#note-search'), status = rect('#search-status'), target = rect(${JSON.stringify(target)});
+          return { input: input.top, gap: status.top - input.bottom, target: target.top, filters: rect('#filter-bar').height, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+        })()`);
+        await waitFor(async () => { const b = await box(); return b.input >= 0 && b.target < screen.height * 0.6; }, `${screen.width}px ${section} "${q}": outcome visible beside the search box`);
+        const layout = await box();
+        assert.ok(layout.gap >= 0 && layout.gap < 40, `status directly under the box (gap ${layout.gap}px)`);
+        if (section === "writeups") assert.ok(layout.filters > 0 && layout.filters < 60, `filters stay on one row (${layout.filters}px)`);
+        assert.equal(layout.overflow, 0, "no sideways scrolling");
+      }
+      await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, session);
+      await navigate("/notes/?q=DCOnly");
+      await assertState("notes", { q: "DCOnly" });
+      await waitFor(() => evaluate("(() => { const top = document.querySelector('.note-item:not([hidden])').getBoundingClientRect().top; return top > 0 && top < innerHeight * 0.6; })()"), "a shared ?q= link opens on its results");
+    } finally {
+      await call("Emulation.clearDeviceMetricsOverride", {}, session);
+    }
+  });
+
+  const visit = async (path, ready) => {
+    const before = await evaluate("performance.timeOrigin");
+    await call("Page.navigate", { url: `${origin}${path}` }, session);
+    await waitFor(() => evaluate(`performance.timeOrigin !== ${before} && document.readyState === 'complete' && Boolean(document.querySelector(${JSON.stringify(ready)}))`), `page ready: ${path}`);
+  };
+
+  await run("category and title keep to their own columns in every row, at every width", async () => {
+    try {
+      for (const width of [390, 768, 1024, 1280, 1440]) for (const path of ["/writeups/", "/archives/"]) {
+        await call("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false }, session);
+        await visit(path, ".entry");
+        const result = await evaluate(`(() => {
+          const rows = [...document.querySelectorAll('.entry')];
+          // Two made-up rows: a category longer than any real one, and one with nowhere to break.
+          for (const text of ['A much longer category name than any used today', 'Unbroken' + 'x'.repeat(40)]) {
+            const row = rows[0].cloneNode(true); row.querySelector('.when').textContent = text; rows[0].parentNode.append(row); rows.push(row);
+          }
+          const textBox = (element) => { const range = document.createRange(); range.selectNodeContents(element); return range.getBoundingClientRect(); };
+          const overlaps = rows.filter((row) => {
+            const a = textBox(row.querySelector('.when')), b = textBox(row.querySelector('.title'));
+            return a.width && b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          }).length;
+          const narrowest = Math.min(...rows.map((row) => row.querySelector('.title').parentElement.getBoundingClientRect().width));
+          return { rows: rows.length - 2, overlaps, narrowest, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+        })()`);
+        assert.equal(result.rows, path === "/writeups/" ? expectedCounts.writeups : expectedCounts.notes + expectedCounts.writeups);
+        assert.equal(result.overlaps, 0, `${path} at ${width}px: ${result.overlaps} rows overlap`);
+        assert.ok(result.narrowest > 300, `${path} at ${width}px: titles keep a readable width (${result.narrowest}px)`);
+        assert.equal(result.overflow, 0, `${path} at ${width}px: no sideways scrolling`);
+      }
+    } finally {
+      await call("Emulation.clearDeviceMetricsOverride", {}, session);
+    }
+  });
+
+  const KEYS = { Tab: 9, Enter: 13, Escape: 27 };
+  const press = async (key, shift = false) => {
+    const event = { key, code: key, windowsVirtualKeyCode: KEYS[key], modifiers: shift ? 8 : 0 };
+    await call("Input.dispatchKeyEvent", { type: key === "Enter" ? "keyDown" : "rawKeyDown", ...event, ...(key === "Enter" ? { text: "\r" } : {}) }, session);
+    await call("Input.dispatchKeyEvent", { type: "keyUp", ...event }, session);
+  };
+  const menu = () => evaluate(`(() => {
+    const nav = document.querySelector('#mobile-nav'), button = document.querySelector('#menu-toggle'), focus = document.activeElement;
+    const box = focus.getBoundingClientRect(), frame = nav.getBoundingClientRect(), style = getComputedStyle(focus);
+    const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return {
+      open: !nav.hidden, expanded: button.getAttribute('aria-expanded'), locked: getComputedStyle(document.documentElement).overflowY === 'hidden',
+      links: nav.querySelectorAll('a').length, inside: nav.contains(focus), onButton: focus === button, href: focus.getAttribute('href'),
+      ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0,
+      seen: box.top >= -1 && box.bottom <= innerHeight + 1 && Boolean(top) && (focus.contains(top) || top.contains(focus)),
+      navBottom: frame.bottom, viewport: innerHeight, scrolls: nav.scrollHeight > nav.clientHeight + 1,
+    };
+  })()`);
+
+  await run("mobile menu scrolls on short screens and gives way when keyboard focus leaves it", async () => {
+    try {
+      for (const [width, height, short] of [[720, 450, true], [667, 375, true], [320, 480, true], [390, 844, false]]) {
+        const at = `${width}x${height}`;
+        await call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true }, session);
+        await visit("/projects/", "#menu-toggle");
+        const open = async () => { await evaluate("document.querySelector('#menu-toggle').focus()"); await press("Enter"); await waitFor(async () => (await menu()).inside, `${at}: menu opens`); };
+        await open();
+        let state = await menu();
+        assert.equal(state.expanded, "true");
+        assert.ok(state.locked, `${at}: the page behind does not scroll`);
+        assert.ok(state.navBottom <= state.viewport + 1, `${at}: menu fits the screen (${state.navBottom} of ${state.viewport}px)`);
+        assert.equal(state.scrolls, short, `${at}: scrolls only when it has to`);
+        const reached = [state.href];
+        for (let i = 1; i < state.links; i++) {
+          await press("Tab");
+          state = await menu();
+          assert.ok(state.open && state.inside, `${at}: stays open between its own links (${state.href})`);
+          assert.ok(state.seen && state.ring, `${at}: focused link is visible with a ring (${state.href})`);
+          reached.push(state.href);
+        }
+        assert.ok(reached.includes("/tags/") && reached.at(-1) === "/archives/", `${at}: Tags and Archives are reachable`);
+        // Tab past the last link: the menu closes and the element that has focus can be seen.
+        await press("Tab");
+        await waitFor(async () => { const now = await menu(); return !now.open && now.seen; }, `${at}: menu gives way to the focused link`);
+        state = await menu();
+        assert.ok(!state.inside && !state.locked && state.expanded === "false" && state.ring);
+        // Shift+Tab from the first link reaches the menu button, which belongs to the menu.
+        await open();
+        await press("Tab", true);
+        state = await menu();
+        assert.ok(state.onButton && state.open, `${at}: Shift+Tab to the button keeps it open`);
+        await press("Tab", true);
+        assert.equal((await menu()).open, false, `${at}: moving back past the button closes it`);
+        await open();
+        await press("Tab");
+        await press("Escape");
+        state = await menu();
+        assert.ok(!state.open && state.onButton && !state.locked, `${at}: Escape closes it and returns to the button`);
+      }
+      // Reachable by scrolling too, without a keyboard.
+      await call("Emulation.setDeviceMetricsOverride", { width: 720, height: 450, deviceScaleFactor: 1, mobile: true }, session);
+      await visit("/projects/", "#menu-toggle");
+      await click("#menu-toggle");
+      assert.equal(await evaluate("(() => { const nav = document.querySelector('#mobile-nav'), last = nav.querySelector('a[href=\"/archives/\"]'); nav.scrollTop = nav.scrollHeight; const box = last.getBoundingClientRect(); const hit = document.elementFromPoint(box.left + 20, box.top + box.height / 2); return box.bottom <= innerHeight && last.contains(hit); })()"), true, "Archives can be scrolled to and tapped");
+      // Growing past the desktop breakpoint must not leave the page locked.
+      await call("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }, session);
+      await waitFor(async () => { const now = await menu(); return !now.open && !now.locked; }, "menu closes on a wide screen");
+    } finally {
+      await call("Emulation.clearDeviceMetricsOverride", {}, session);
+    }
   });
 
   if (!external) {

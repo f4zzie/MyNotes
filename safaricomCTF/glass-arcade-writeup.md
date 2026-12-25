@@ -203,13 +203,13 @@ xxd -p glass-apk/assets/session.bin | tr -d '\n'; echo
 ```
 Representative output (72 bytes = 144 hex characters):
 ```
-d9d72859b38348d224a53c7906c41c57fdf5cc8b79689d048a05c19164ef9213d6273876415a1a4fc080c16cbeaef57755e4cc56a52b74114211338b6d6a2564de959509960d2771
+[72 bytes redacted: they decrypt to the answer token]
 ```
 Split it like this (count in hex characters, 2 per byte):
 - **nonce** = first 12 bytes → `d9d72859b38348d224a53c79`
 - **tag** = last 16 bytes → `4211338b6d6a2564de959509960d2771`
 - **ciphertext** = everything in between (44 bytes) →
-  `06c41c57fdf5cc8b79689d048a05c19164ef9213d6273876415a1a4fc080c16cbeaef57755e4cc56a52b7411`
+  `[redacted]`
 
 ### Step 5 — Decrypt with AES-GCM in CyberChef
 

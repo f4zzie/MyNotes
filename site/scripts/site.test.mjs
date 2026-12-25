@@ -6,7 +6,7 @@ import { test } from "node:test";
 import sharp from "sharp";
 import { NAV, navCurrent } from "../src/lib/site.mjs";
 import { PROJECTS, PROJECT_GROUPS, STATUS_LABEL, projectUrl } from "../src/lib/projects.mjs";
-import { ACHIEVEMENTS } from "../src/lib/profile.mjs";
+import { ACHIEVEMENTS, EDUCATION } from "../src/lib/profile.mjs";
 import { createSearchEntry, filterSearchIndex } from "../src/lib/search.mjs";
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
@@ -79,6 +79,16 @@ test("achievements derive their counts from the published archive", () => {
   assert.equal(ACHIEVEMENTS([]).length, 2, "sections with no published writeups are left out");
 });
 
+test("education lists real coursework projects and leaves unknown details out", () => {
+  assert.ok(EDUCATION.status.trim());
+  for (const c of EDUCATION.coursework) assert.ok(PROJECTS.some((p) => p.slug === c.slug), `unknown project ${c.slug}`);
+  // null hides the row; anything else has to be real text, not an empty or "TBC" placeholder
+  for (const field of ["institution", "programme", "expected"]) {
+    const value = EDUCATION[field];
+    assert.ok(value === null || (typeof value === "string" && value.trim() && !/^(tbc|tbd|todo|n\/a)$/i.test(value.trim())), field);
+  }
+});
+
 test("search handles partial words, special characters and empty results", () => {
   const index = [
     createSearchEntry({ id: "binary-exploitation/rop", data: { title: "ROP fundamentals", category: "Binary Exploitation", tags: ["pwn"], description: "Return-oriented programming" }, body: "Use pwntools: rop = ROP(elf); rop.call('system', [next(elf.search(b'/bin/sh'))]). C++ vtables too. Cost: $0." }),
@@ -95,4 +105,34 @@ test("search handles partial words, special characters and empty results", () =>
   assert.deepEqual(ids('"unbalanced'), [], "an unclosed quote is a literal term");
   assert.deepEqual(ids("zzzz-no-such-term"), []);
   assert.deepEqual(ids("   "), ["binary-exploitation/rop", "field-manual/web"], "blank query lists everything");
+});
+
+test("case studies do not repeat claims that the projects' own code disproves", () => {
+  const of = (slug) => JSON.stringify(PROJECTS.find((p) => p.slug === slug));
+  const limits = (slug) => PROJECTS.find((p) => p.slug === slug).limits.join("\n");
+  // [project, wording the code contradicts, limitation that must be stated]
+  const checked = [
+    ["cloud-security-platform", /\b29 privilege/, null],
+    ["apisec", /every outbound connection|every egress path|DELETE always refused|redacted before persistence/, /import is stored whole/],
+    ["apisec", /only route is the scope proxy; home/, /passive tools use the host network outside the scope policy/],
+    ["apisec", /API response says so/, /do not reach inside HTTPS tunnels/],
+    ["campusswap", /ratings? (?:and ratingCount )?(?:are )?immutable|up to six photos/, /new account can give itself any rating/],
+    ["campusswap", /rules stop such files|everything is denied|missing config denies/, /emulator only/],
+    ["kite", /fuzz-tested|cannot exhaust/, /else if is rejected/],
+    ["kite", /[Ee]ach stage can be dumped/, /random-input fuzzing/],
+    ["setup-ad-tools", /every binary/, /PetitPotam\.exe.*SharpCollection/],
+    ["soko-bei", /broad enough to cover real users|revokes every session/, /SMS delivery/],
+    ["agritrack", /in every query|statements everywhere|386 strings/, /Content-Security-Policy/],
+    ["vulnerability-detection-platform", /independent hold-out|46 behaviours|no network is needed/, /not a new blind test/],
+    ["purple-team-platform", /miss becomes/, /only written advice/],
+    ["uzima", null, /jobs and payments screens/],
+    ["reconx", /to stop false positives|Never promote/, /listed as inconclusive/],
+  ];
+  for (const [slug, wrong, limit] of checked) {
+    if (wrong) assert.doesNotMatch(of(slug), wrong, slug);
+    if (limit) assert.match(limits(slug), limit, `${slug} must state this limitation`);
+  }
+  assert.match(of("cloud-security-platform"), /\b42 privilege-escalation techniques/);
+  // Rules that are not deployed cannot be presented as protecting a live service.
+  assert.match(PROJECTS.find((p) => p.slug === "campusswap").status, /not been deployed/);
 });

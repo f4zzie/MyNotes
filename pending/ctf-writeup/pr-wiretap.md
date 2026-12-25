@@ -145,19 +145,14 @@ tshark -r extracted/capture.pcap -Y http
 The body is base64. **Gotcha:** the TCP segments are out of order, and the HTTP response body is split across two data packets (`Content-Length: 128`). Reassemble by TCP sequence number — the segment carrying the HTTP `200 OK` header (frame 26) comes first, then the continuation (frame 7):
 
 ```
-I3MStGwU8x8M5fqJZ433ysRQUfNFkoVT5sq9tFd4tK+NGB8i3YgiHwgD+vt5QEVR   (frame 26, after headers)
-0yLVdx88ppgshrxQx8avpIq6MDlcIwW7EiTL03WyGFZCuTeSqg9m57md3KVEnk7x   (frame 7)
+[64 characters redacted]   (frame 26, after headers)
+[64 characters redacted]   (frame 7)
 ```
 
 Decoded → **96 bytes** of ciphertext:
 
 ```
-237312b46c14f31f0ce5fa89678df7ca
-c45051f345928553e6cabdb45778b4af
-8d181f22dd88221f0803fafb79404551
-d322d5771f3ca6982c86bc50c7c6afa4
-8aba30395c2305bb1224cbd375b21856
-42b93792aa0f66e7b99ddca5449e4ef1
+[96 bytes redacted: the key and IV above decrypt them to the flag]
 ```
 
 96 bytes = 6 AES blocks — consistent with AES-CBC + PKCS7.
@@ -176,7 +171,7 @@ That constant tail began `78 da 01 48 00 ...` — **`78 da` is a zlib header** (
 
 ### 5.2 The final layer
 
-`zlib.decompress` succeeds and yields 72 bytes that still look random. The flag's own text (`...z1p_x0r`) hints at the last step: **XOR with the DNS key bytes**, repeated across the length. That produces printable ASCII — the flag.
+`zlib.decompress` succeeds and yields 72 bytes that still look random. The flag's own text hints at the last step: **XOR with the DNS key bytes**, repeated across the length. That produces printable ASCII — the flag.
 
 ### 5.3 Solve script
 
@@ -188,12 +183,7 @@ import hashlib, zlib
 dns  = bytes.fromhex("51e3f43d85a993942885e38f7eff86e4")   # DNS  -> KEY material
 icmp = bytes.fromhex("23a695dbd42f14e735a5e54f9a132a5d")   # ICMP -> IV
 ct = bytes.fromhex(
-    "237312b46c14f31f0ce5fa89678df7ca"
-    "c45051f345928553e6cabdb45778b4af"
-    "8d181f22dd88221f0803fafb79404551"
-    "d322d5771f3ca6982c86bc50c7c6afa4"
-    "8aba30395c2305bb1224cbd375b21856"
-    "42b93792aa0f66e7b99ddca5449e4ef1")
+    "<the 96 redacted bytes>")
 
 key   = hashlib.sha256(dns).digest()                       # AES-256 key
 step1 = unpad(AES.new(key, AES.MODE_CBC, icmp).decrypt(ct), 16)
@@ -221,4 +211,4 @@ r00t{REDACTED}
 3. **Filter decoys.** `discord.gg`, `pool.ntp.org`, `cdn*` DNS names and the `abcdefgh` ICMP pings (ident=1, seq 100/101) are noise.
 4. **Key material is often hashed.** Raw bytes failed; `SHA-256(dns)` as an AES-256 key was the unlock. A PKCS7 padding-oracle sweep found it quickly.
 5. **Recognize magic bytes.** `78 da` = zlib stream; spotting it revealed the next layer.
-6. **Read the flag for hints.** `dns_KEY_plus_icmp_IV_plus_http_AES_z1p_x0r` literally documents the full pipeline.
+6. **Read the flag for hints.** Its text literally documents the full pipeline.

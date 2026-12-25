@@ -28,7 +28,7 @@ Because the challenge reveals the flag when the bank's on-chain balance reaches 
 - RPC: `http://crystal-peak.picoctf.net:52781`
 - Target bank: `0x6Fd09d4d9795a3e07EdDBD9a82c882B46a5A6deF`
 - Player address: `0x68146Ba96F4aCaE3eD690cfd78C2CafA6B4b041C`
-- Player private key: `0x47e7fe6e77a8ce43619e9e1c8414d4991633c3b8c6745a435ecadc0b53382691`
+- Player private key: `0x<player private key>`
 - Bank starting balance: `10 ETH`
 - Player starting balance: `5 ETH`
 
@@ -233,7 +233,7 @@ const abi = c.abi;
 const bytecode = '0x' + c.evm.bytecode.object;
 
 const rpc = 'http://crystal-peak.picoctf.net:52781';
-const pk = '0x47e7fe6e77a8ce43619e9e1c8414d4991633c3b8c6745a435ecadc0b53382691';
+const pk = '0x<player private key>';
 const bankAddr = '0x6Fd09d4d9795a3e07EdDBD9a82c882B46a5A6deF';
 
 (async () => {

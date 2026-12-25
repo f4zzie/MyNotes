@@ -21,7 +21,7 @@ Example:
 
 Doing this for the entire sequence converts the binary into a readable ASCII string:
 
-`59334e6b6531637a624747774e664f474644533138334d4639685a48597a546a64664d6a41794e583033d`
+`59334e6b[redacted: decodes to the flag]`
 
 So after Step 1, we have a **hex-looking string** (characters 0–9 and a–f).
 
@@ -30,11 +30,11 @@ That ASCII output is actually **hexadecimal**.
 
 Hex pairs represent bytes:
 
-`59 → 'Y' 33 → '3' 4e → 'N' 6b → 'k' 65 → 'e' 31 → '1' 63 → 'c' 7a → 'z' ...`
+`59 → 'Y' 33 → '3' 4e → 'N' 6b → 'k' ...`
 
 Decoding the entire hex string gives:
 
-`Y3NkezVlbGNvbWVfOGFDS180MF9hZHYzTjdfejAyNX0=`
+`Y3Nk[redacted: decodes to the flag]=`
 
 Now this clearly ends with `=` — a big hint 👀  
 That means…

@@ -4,15 +4,16 @@ import { fileURLToPath } from "node:url";
 import Base from "../layouts/Base.astro";
 import { SITE } from "../lib/site.mjs";
 import { getArchiveNotes, getSiteStats } from "../lib/notes.mjs";
-import { ACHIEVEMENTS, FOCUS_AREAS, SKILLS } from "../lib/profile.mjs";
+import { ACHIEVEMENTS, EDUCATION, FOCUS_AREAS, SKILLS } from "../lib/profile.mjs";
 import { PROJECTS, projectUrl } from "../lib/projects.mjs";
 
 const stats = await getSiteStats();
 const archive = await getArchiveNotes();
-// The CV link appears only when a real file is published at public/cv.pdf.
+// The CV link appears only when a real file is published at public/cv.pdf. To add a CV, save it
+// there and rebuild; to withdraw it, delete the file. There is nothing else to change.
 const hasCv = existsSync(fileURLToPath(new URL("../../public/cv.pdf", import.meta.url)));
 const steps = ["Understand the architecture", "Map trust boundaries", "Test the assumptions", "Investigate what breaks", "Fix it", "Prove the fix with tests", "Document it"];
-const coursework = ["kite", "agritrack"].map((s) => PROJECTS.find((p) => p.slug === s)).filter(Boolean);
+const coursework = EDUCATION.coursework.map((c) => ({ ...c, project: PROJECTS.find((p) => p.slug === c.slug) })).filter((c) => c.project);
 
 const jsonLd = [{
   "@context": "https://schema.org",
@@ -91,7 +92,11 @@ const jsonLd = [{
       <div>
         <div class="sec-head"><h2>Education and certifications</h2></div>
         <dl class="spec">
-          <div><dt>Education</dt><dd>Currently a student. Coursework projects include {coursework.map((p, i) => <>{i > 0 && " and "}<a href={projectUrl(p)}>{p.name}</a></>)}.</dd></div>
+          <div><dt>Education</dt><dd>{EDUCATION.status}</dd></div>
+          {EDUCATION.institution && <div><dt>Institution</dt><dd>{EDUCATION.institution}</dd></div>}
+          {EDUCATION.programme && <div><dt>Programme</dt><dd>{EDUCATION.programme}</dd></div>}
+          {EDUCATION.expected && <div><dt>Expected completion</dt><dd>{EDUCATION.expected}</dd></div>}
+          {coursework.map((c) => <div><dt>{c.course}</dt><dd><a href={projectUrl(c.project)}>{c.project.name}</a>, {c.note}.</dd></div>)}
           <div><dt>Certifications</dt><dd>None yet. Preparing for HTB CPTS.</dd></div>
         </dl>
       </div>

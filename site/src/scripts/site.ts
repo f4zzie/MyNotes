@@ -26,23 +26,34 @@ syncThemeButton();
 /* ---------- mobile navigation ---------- */
 const menuButton = document.getElementById("menu-toggle");
 const mobileNav = document.getElementById("mobile-nav");
-function closeMenu() {
+function setMenu(open: boolean) {
   if (!menuButton || !mobileNav) return;
-  mobileNav.hidden = true;
-  menuButton.setAttribute("aria-expanded", "false");
-  menuButton.setAttribute("aria-label", "Open menu");
-}
-menuButton?.addEventListener("click", () => {
-  if (!mobileNav) return;
-  const open = mobileNav.hidden;
   mobileNav.hidden = !open;
+  document.documentElement.classList.toggle("menu-open", open);
   menuButton.setAttribute("aria-expanded", String(open));
   menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  if (open) mobileNav.querySelector("a")?.focus();
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && mobileNav && !mobileNav.hidden) { closeMenu(); menuButton?.focus(); }
-});
+}
+const closeMenu = () => setMenu(false);
+if (menuButton && mobileNav) {
+  const isOpen = () => !mobileNav.hidden;
+  const inMenu = (target: EventTarget | null) => target instanceof Node && (mobileNav.contains(target) || menuButton.contains(target));
+  menuButton.addEventListener("click", () => {
+    setMenu(!isOpen());
+    if (isOpen()) { mobileNav.scrollTop = 0; mobileNav.querySelector("a")?.focus(); }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen()) { closeMenu(); menuButton.focus(); }
+  });
+  // Not a modal: Tab may leave it, and then it must not cover what now has focus. There is no
+  // next element when the window itself loses focus, and the menu stays open for that.
+  const onFocusOut = (event: FocusEvent) => { if (isOpen() && event.relatedTarget && !inMenu(event.relatedTarget)) closeMenu(); };
+  mobileNav.addEventListener("focusout", onFocusOut);
+  menuButton.addEventListener("focusout", onFocusOut);
+  document.addEventListener("pointerdown", (event) => { if (isOpen() && !inMenu(event.target)) closeMenu(); });
+  // Widening the window past the desktop breakpoint, or coming back to a cached page.
+  window.matchMedia("(min-width: 960px)").addEventListener("change", closeMenu);
+  window.addEventListener("pagehide", closeMenu);
+}
 
 /* ---------- global search (Ctrl/Cmd+K or /) ---------- */
 type Entry = { id?: string; url: string; title: string; description?: string; category?: string; section?: string; tags?: string[]; metadata?: string; text?: string; group?: string; keywords?: string };
