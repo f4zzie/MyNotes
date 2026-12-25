@@ -31,8 +31,8 @@ export function isFieldManual(note) {
 // Section a note is listed in: the field manual (/notes) or writeups (/writeups).
 export function sectionOf(note) {
   return isFieldManual(note)
-    ? { key: "notes", label: "Notes", url: "/notes/" }
-    : { key: "writeups", label: "Writeups", url: "/writeups/" };
+    ? { key: "notes", label: "Field Manual", url: "/notes/" }
+    : { key: "writeups", label: "Research", url: "/writeups/" };
 }
 
 // Section listing that holds the most notes with this tag (tags rarely span both).
@@ -145,4 +145,28 @@ export function relatedNotes(notes, current, limit = 4) {
     .sort((a, b) => b.s - a.s)
     .slice(0, limit)
     .map((x) => x.n);
+}
+
+// Field-manual pages in vault order (hub first, then numbered phase folders), used for the
+// documentation sidebar and previous/next links.
+export function manualOrder(notes) {
+  return notes.filter(isFieldManual).sort((a, b) => a.id.localeCompare(b.id));
+}
+
+// Neighbours of a note in a sequence (by id).
+export function neighbours(sequence, note) {
+  const i = sequence.findIndex((n) => n.id === note.id);
+  return { prev: i > 0 ? sequence[i - 1] : null, next: i >= 0 && i < sequence.length - 1 ? sequence[i + 1] : null };
+}
+
+// Rough reading time from the markdown body (code counts like prose).
+export function readingMinutes(note) {
+  const words = String(note.body || "").split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 220));
+}
+
+// "01-information-gathering" -> { n: "01", name } for display in the manual's navigation.
+export function phaseLabel(key) {
+  const m = /^(\d+)-/.exec(key || "");
+  return m ? m[1] : "";
 }

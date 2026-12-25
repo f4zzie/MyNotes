@@ -96,9 +96,7 @@ readelf -x .data receipt            # 0x404060 -> 44-byte table, 0x404090 -> key
 .rodata  0x402000: 01000200 00576172 64726f62 65206465 .....Wardrobe de
                  736b000a                            sk...
 
-.data    0x404060: 3b205551 4733430f 6b28035b 5562396f ; UQG3C.k(.[Ub9o
-                 57057764 66026467 716c0a02 006d1555 W.wdf.dgql...m.U
-                 6c750508 0b636a21 04067a29 00000000 lu...cj!..z)....
+.data    0x404060: [44 bytes redacted: the table that decodes to the flag]
 ```
 
 [SCREENSHOT: the hex dumps]
@@ -261,7 +259,7 @@ HA323U86XL793TXB52BTK6WP
 
 ```python
 table = bytes.fromhex(
-    "3b2055514733430f6b28035b5562396f5705776466026467716c0a02006d15556c7505080b636a2104067a29"
+    "<the 44 redacted bytes>"
 )
 code = b"HA323U86XL793TXB52BTK6WP"
 

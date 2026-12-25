@@ -1,0 +1,31 @@
+---
+// The field manual's navigation tree: the hub, each phase folder and its pages, then the
+// loose pages (exam and report playbooks). Built from the same grouping as the hub's index.
+import { sectionGroups, phaseLabel } from "../lib/notes.mjs";
+
+const { notes, current = null } = Astro.props;
+const hub = notes.find((n) => n.id === "field-manual");
+const groups = hub ? sectionGroups(notes, hub) : [];
+const cur = (n) => (current && n.id === current ? "page" : undefined);
+---
+{hub && (
+  <ul class="docs-tree">
+    <li><a href={hub.url} class="phase" aria-current={cur(hub)} style="border:0;padding-left:0">Overview</a></li>
+    {groups.map((g) => (
+      <li>
+        {g.hub ? (
+          <a href={g.hub.url} class="phase" aria-current={cur(g.hub)} style="border:0;padding-left:0"><span class="n">{phaseLabel(g.key)}</span>{g.hub.data.title}</a>
+        ) : (
+          <span class="phase">Playbooks and tracking</span>
+        )}
+        {g.items.length > 0 && (
+          <ul>
+            {g.items.map(({ note, depth }) => (
+              <li><a href={note.url} aria-current={cur(note)} style={depth ? "padding-left:1.7rem" : undefined}>{note.data.title.replace(/\s+[—–-]\s+Field Manual$/i, "")}</a></li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))}
+  </ul>
+)}

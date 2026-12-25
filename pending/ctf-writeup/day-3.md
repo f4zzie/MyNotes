@@ -62,7 +62,7 @@ dig syndicate._domainkey.krampus.csd.lol TXT
 
 Returned Base64:
 
-Y3Nke2RuNV9tMTlIVF9CM19LMU5ENF9XME5LeX0=
+Y3Nk[redacted: decodes to the flag]
 
 Decoded:
 
@@ -72,9 +72,7 @@ csd{REDACTED}
 
 csd{REDACTED}
 
-Press enter or click to view image in full size
-
-![](https://miro.medium.com/v2/resize:fit:700/1*yf11bQ-WDIZvVN1U9KthKw.png)
+*(Screenshot removed: it showed the decoded flag.)*
 
 ### DNS Chain Summary
 

@@ -51,7 +51,7 @@ node - <<'NODE'
 const { ethers } = require('/tmp/node_modules/ethers');
 
 const rpc = 'http://mysterious-sea.picoctf.net:57602';
-const pk = '0x16841d4639affd5e6ea7a599911fc38d8aaffd7408a19567406eb5dc28d60b80';
+const pk = '0x<player private key>';
 const contract = '0x6D8da4B12D658a36909ec1C75F81E54B8DB4eBf9';
 
 (async () => {

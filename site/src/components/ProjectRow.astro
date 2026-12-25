@@ -1,0 +1,17 @@
+---
+import Status from "./Status.astro";
+import { projectUrl } from "../lib/projects.mjs";
+const { project, headingLevel = 3 } = Astro.props;
+const Tag = `h${headingLevel}`;
+---
+<li class="work-row">
+  <div>
+    <span class="label">{project.kind}</span>
+    <Tag><a href={projectUrl(project)}>{project.shortName || project.name}</a></Tag>
+  </div>
+  <p>
+    {project.summary}
+    <span class="stack-line">{project.stack.join(" · ")}</span>
+  </p>
+  <Status state={project.statusState} />
+</li>

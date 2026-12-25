@@ -1,15 +1,11 @@
 ---
+// Compact link to a note, used for related research.
 const { note } = Astro.props;
-const iso = note.data.date ? new Date(note.data.date).toISOString() : undefined;
-const dateLabel = note.data.date
-  ? new Date(note.data.date).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "2-digit" })
-  : "——";
 ---
-<a href={note.url} class="note-card">
-  <div class="flex items-center justify-between gap-2">
-    <span class="post-cat">{note.data.category}</span>
-    <time datetime={iso} class="post-date">{dateLabel}</time>
+<li class="entry">
+  <span class="when">{note.data.category}</span>
+  <div>
+    <a href={note.url} class="title">{note.data.title}</a>
+    {note.data.description && <p class="desc">{note.data.description}</p>}
   </div>
-  <span class="post-title" style="font-size:.98rem">{note.data.title}</span>
-  {note.data.description && <p class="post-desc" style="margin-bottom:0">{note.data.description}</p>}
-</a>
+</li>

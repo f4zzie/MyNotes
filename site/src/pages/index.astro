@@ -1,17 +1,37 @@
 ---
 import Base from "../layouts/Base.astro";
-import Panel from "../components/Panel.astro";
-import { SITE } from "../lib/site.mjs";
-import { getNotes, getSiteStats, plural } from "../lib/notes.mjs";
-import { PROJECTS } from "../lib/projects.mjs";
+import ProjectRow from "../components/ProjectRow.astro";
+import Status from "../components/Status.astro";
+import { SITE, CATEGORY_META, slugifyCategory } from "../lib/site.mjs";
+import { getArchiveNotes, getNotes, getSiteStats, groupByCategory, isFieldManual, plural } from "../lib/notes.mjs";
+import { PROJECTS, featuredProjects, projectUrl } from "../lib/projects.mjs";
+import { ACHIEVEMENTS, FOCUS_AREAS } from "../lib/profile.mjs";
 
-// The homepage lists featured notes (status: official); its counts describe the whole archive.
-const notes = await getNotes();
 const stats = await getSiteStats();
+const archive = await getArchiveNotes();
+const featuredNotes = await getNotes();
+const lead = PROJECTS.find((p) => p.slug === "apisec");
+const others = featuredProjects().filter((p) => p !== lead);
 
-const fmt = (d) =>
-  d ? new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "2-digit" }) : null;
-const mark = (category) => category.split(/[^a-z0-9]+/i).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+// Research tracks: every writeup category with its size, largest first.
+const tracks = [...groupByCategory(archive.filter((n) => !isFieldManual(n))).entries()]
+  .map(([name, notes]) => ({ name, count: notes.length, blurb: CATEGORY_META[name]?.blurb || "" }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+// Recent activity: dated entries only, grouped by day, newest first. Undated notes are not
+// guessed at; most writeups predate the `date` field.
+const byDay = new Map();
+for (const n of archive.filter((n) => n.data.date)) {
+  const day = new Date(n.data.date).toISOString().slice(0, 10);
+  if (!byDay.has(day)) byDay.set(day, []);
+  byDay.get(day).push(n);
+}
+const activity = [...byDay.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 5).map(([day, notes]) => {
+  const manual = notes.filter(isFieldManual);
+  const writeups = notes.filter((n) => !isFieldManual(n));
+  return { day, manual, writeups };
+});
+const fmtDay = (d) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 
 const jsonLd = [
   {
@@ -19,9 +39,9 @@ const jsonLd = [
     "@type": "Person",
     name: "f4zzie",
     url: SITE.url,
+    description: SITE.statement,
     sameAs: [SITE.github, SITE.x, SITE.htb],
-    jobTitle: "Cybersecurity Researcher",
-    knowsAbout: ["Malware Analysis","Reverse Engineering","Binary Exploitation","Capture The Flag","Penetration Testing"],
+    knowsAbout: ["Application security", "API security", "Penetration testing", "Active Directory", "Malware analysis", "Reverse engineering"],
   },
   {
     "@context": "https://schema.org",
@@ -31,67 +51,170 @@ const jsonLd = [
     description: SITE.description,
     potentialAction: {
       "@type": "SearchAction",
-      target: `${SITE.url}/notes/?q={search_term_string}`,
+      target: `${SITE.url}/writeups/?q={search_term_string}`,
       "query-input": "required name=search_term_string",
     },
   },
 ];
 ---
 <Base seo={{ jsonLd }}>
-  <section class="home-intro">
-    <div>
-      <span class="eyebrow">home</span>
-      <h1>Research notes</h1>
-      <p>Field notes on offensive security, reverse engineering, malware analysis, and CTFs.</p>
-    </div>
-    <div class="home-index" aria-label="Archive summary">
-      <a href="/writeups">{plural(stats.writeups, "writeup")}</a>
-      <a href="/notes">{plural(stats.fieldManual, "field-manual page")}</a>
-      <a href="/projects">{plural(PROJECTS.length, "project")}</a>
-    </div>
-  </section>
-
-  <section class="home-listing">
-    <div class="section-bar"><h2>Featured writeups</h2><a href="/writeups" class="view-all">All {plural(stats.writeups, "writeup")} →</a></div>
-    {notes.length === 0 ? (
-      <div class="empty-state"><p class="es-line">$ ls ./writeups</p><p class="es-msg">// no writeups published yet — check back soon.</p></div>
-    ) : (
-      <div class="home-feed">
-        {notes.slice(0, 8).map((n) => (
-          <a href={n.url} class="home-card">
-            <div class="home-card-copy">
-              <div class="pc-topline"><span class="pc-cat">{n.data.category}</span>{fmt(n.data.date) && <time>{fmt(n.data.date)}</time>}</div>
-              <h2>{n.data.title}</h2>
-              {n.data.description && <p class="pc-desc">{n.data.description}</p>}
-              <div class="pc-meta">{n.data.tags?.slice(0, 4).map((t) => <span class="tag">{t}</span>)}</div>
-            </div>
-            <div class="home-card-art" aria-hidden="true">
-              {n.data.image ? (
-                <img src={n.data.image} alt="" width="132" height="132"
-                  loading="lazy" decoding="async" />
-              ) : (
-                <><span>{mark(n.data.category)}</span><small>f4zzie.dev</small></>
-              )}
-            </div>
-          </a>
-        ))}
+  <section class="hero grid-bg">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="whoami reveal"><b>f4zzie</b> · application security · API security · offensive security</p>
+        <h1 class="reveal reveal-2">I build software, investigate how applications can be <em>abused</em>, and engineer security controls that can be tested and verified.</h1>
+        <p class="lede reveal reveal-3">
+          I'm a student working towards application and API security engineering. I build real applications and
+          security tools, map their trust boundaries, fix what I find and keep the tests that prove each fix, then
+          write up the reasoning so others can check it.
+        </p>
+        <div class="hero-actions reveal reveal-3">
+          <a href="/projects/" class="btn btn-primary">See the projects</a>
+          <a href="/writeups/" class="btn">Read the research</a>
+        </div>
       </div>
-    )}
-  </section>
 
-  <section class="home-listing">
-    <div class="section-bar"><h2>Projects</h2><a href="/projects" class="view-all">All projects →</a></div>
-    <div class="project-grid">
-      {PROJECTS.filter((p) => p.featured).map((p) => (
-        <a href={p.repo} class="project-card" target="_blank" rel="noreferrer">
-          <span class="pc-cat">{p.kind}</span>
-          <h3>{p.name}</h3>
-          <p class="pc-desc">{p.summary}</p>
-          <div class="pc-meta">{p.stack.map((t) => <span class="tag">{t}</span>)}</div>
-        </a>
-      ))}
+      <aside class="ledger reveal reveal-3" aria-label="At a glance">
+        <dl>
+          <div class="row"><dt>Now</dt><dd>{SITE.now}</dd></div>
+          <div class="row"><dt>Focus</dt><dd>Broken access control in APIs, egress control in security tooling, authentication and session design, Active Directory attack paths.</dd></div>
+          {featuredNotes[0] && (
+            <div class="row"><dt>Featured</dt><dd><a href={featuredNotes[0].url}>{featuredNotes[0].data.title}</a></dd></div>
+          )}
+          <div class="row">
+            <dt>Archive</dt>
+            <dd class="figures">
+              <a href="/writeups/"><span class="figure num">{stats.writeups}</span><span class="label">writeups</span></a>
+              <a href="/notes/"><span class="figure num">{stats.fieldManual}</span><span class="label">field-manual pages</span></a>
+              <a href="/projects/"><span class="figure num">{PROJECTS.length}</span><span class="label">projects</span></a>
+            </dd>
+          </div>
+        </dl>
+      </aside>
     </div>
   </section>
 
-  <Panel slot="panel" />
+  <section class="band" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="label">01 · Engineering</span><h2 id="work-title">Selected work</h2></div>
+        <a href="/projects/" class="more">All {PROJECTS.length} projects →</a>
+      </div>
+
+      {lead && (
+        <article class="feature">
+          <div>
+            <span class="label">{lead.kind} · {lead.stack.join(" · ")}</span>
+            <h3><a href={projectUrl(lead)}>{lead.name}</a></h3>
+            <p>{lead.summary}</p>
+            <p><Status state={lead.statusState} text={lead.status} /></p>
+            <a href={projectUrl(lead)} class="arrow-link">Read the case study</a>
+          </div>
+          <figure class="shot shot-tilt">
+            <img src={lead.shots[0].src} alt={lead.shots[0].alt} width={lead.shots[0].width} height={lead.shots[0].height} loading="lazy" decoding="async" />
+          </figure>
+        </article>
+      )}
+
+      <ul class="work-list" style="margin-top:3rem">
+        {others.map((p) => <ProjectRow project={p} />)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="research-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="label">02 · Research</span><h2 id="research-title">Writeups and research tracks</h2></div>
+        <a href="/writeups/" class="more">All {plural(stats.writeups, "writeup")} →</a>
+      </div>
+      <div class="two-col">
+        <div>
+          {featuredNotes.slice(0, 1).map((n) => (
+            <article class="feature" style="grid-template-columns:minmax(0,1fr)">
+              <div>
+                <span class="label label-accent">Featured · {n.data.category}</span>
+                <h3><a href={n.url}>{n.data.title}</a></h3>
+                <p>{n.data.description}</p>
+                <p class="meta">{n.data.tags.slice(0, 6).map((t) => `#${t}`).join("  ")}</p>
+                <a href={n.url} class="arrow-link">Read the writeup</a>
+              </div>
+            </article>
+          ))}
+          <p class="meta" style="margin-top:2rem;max-width:30rem">
+            Writeups cover retired Hack The Box machines, CTF challenges and training labs only. Flag values are
+            redacted, and the build refuses to publish one.
+          </p>
+        </div>
+        <ul class="index-table">
+          {tracks.map((t) => (
+            <li>
+              <a href={`/category/${slugifyCategory(t.name)}/`}>
+                <span><span class="name">{t.name}</span>{t.blurb && <span class="blurb">{t.blurb}</span>}</span>
+                <span class="count">{t.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="focus-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="label">03 · Interests</span><h2 id="focus-title">What I'm working on</h2></div>
+        <a href="/notes/" class="more">Field Manual →</a>
+      </div>
+      <ul class="focus-list">
+        {FOCUS_AREAS.map((f) => <li><strong>{f.title}</strong><span>{f.body}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="record-title">
+    <div class="wrap two-col">
+      <div>
+        <div class="sec-head"><div><span class="label">04 · Record</span><h2 id="record-title">Achievements</h2></div><a href="/about/" class="more">About →</a></div>
+        <ul class="record">
+          {ACHIEVEMENTS(archive).map((a) => (
+            <li>
+              <span class="when">{a.when}</span>
+              <div><strong>{a.href ? <a href={a.href}>{a.title}</a> : a.title}</strong><p>{a.body}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <div class="sec-head"><div><span class="label">05 · Log</span><h2>Recent activity</h2></div><a href="/archives/" class="more">Archives →</a></div>
+        <ul class="record">
+          {activity.map((a) => (
+            <li>
+              <span class="when"><time datetime={a.day}>{fmtDay(a.day)}</time></span>
+              <div>
+                {a.writeups.map((n) => <><strong><a href={n.url}>{n.data.title}</a></strong><p>{n.data.category}</p></>)}
+                {a.manual.length > 0 && (
+                  <><strong><a href="/notes/">Field Manual: {plural(a.manual.length, "page")}</a></strong>
+                  <p>{a.manual.slice(0, 3).map((n) => n.data.title).join(", ")}{a.manual.length > 3 ? ", and more" : ""}</p></>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="meta" style="margin-top:1rem">Only entries with a date appear here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="sec-head"><div><span class="label">06 · Contact</span><h2 id="contact-title">Get in touch</h2></div><a href="/contact/" class="more">All channels →</a></div>
+      <p class="lede">Email, or find me on GitHub and Hack The Box.</p>
+      <div class="hero-actions">
+        <a href={`mailto:${SITE.email}`} class="btn btn-primary">{SITE.email}</a>
+        <a href={SITE.github} class="btn" rel="me noreferrer">GitHub</a>
+        <a href={SITE.htb} class="btn" rel="noreferrer">Hack The Box</a>
+      </div>
+    </div>
+  </section>
 </Base>

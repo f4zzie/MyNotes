@@ -119,3 +119,6 @@ HTB/machines/*/bh/
 # Private daily notes
 daily/
 
+
+# Images holding credentials or flags. Kept on disk for the author, never committed or published.
+/quarantine/

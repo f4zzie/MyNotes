@@ -1,48 +1,54 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import NoteCard from "../../../components/NoteCard.astro";
+import PageHero from "../../../components/PageHero.astro";
+import EntryRow from "../../../components/EntryRow.astro";
 import { SITE, CATEGORY_META, slugifyCategory } from "../../../lib/site.mjs";
-import { getArchiveNotes, groupByCategory } from "../../../lib/notes.mjs";
+import { getArchiveNotes, groupByCategory, isFieldManual, plural } from "../../../lib/notes.mjs";
 
 export async function getStaticPaths() {
   const notes = await getArchiveNotes();
   const byCat = groupByCategory(notes);
   return [...byCat.entries()].map(([cat, list]) => ({
     params: { cat: slugifyCategory(cat) },
-    props: { cat, list, total: notes.length, catCount: byCat.size },
+    props: { cat, list },
   }));
 }
 
-const { cat, list, total, catCount } = Astro.props;
-const blurb = CATEGORY_META[cat]?.blurb || `Cybersecurity research notes on ${cat}.`;
+const { cat, list } = Astro.props;
+const manual = list.every(isFieldManual);
+const ordered = manual ? [...list].sort((a, b) => a.id.localeCompare(b.id)) : list;
+const blurb = CATEGORY_META[cat]?.blurb || `Notes and writeups on ${cat}.`;
+const noun = manual ? "page" : "writeup";
+const tags = [...new Set(list.flatMap((n) => n.data.tags || []))].slice(0, 12);
 
 const jsonLd = [{
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: `${cat} — Research Notes`,
+  name: cat,
   url: `${SITE.url}/category/${slugifyCategory(cat)}/`,
   description: blurb,
 }];
 ---
-<Base
-  seo={{ title: `${cat} Notes & Writeups`, description: `${blurb} ${list.length} writeups by f4zzie.`, jsonLd }}
-  footer={{ noteCount: total, categoryCount: catCount }}
->
-  <section class="border-b border-border bg-surface py-10">
-    <div class="container">
-      <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-2 font-mono text-xs text-muted">
-        <a href="/" class="footer-link">~</a><span>/</span>
-        <a href={cat === "Field Manual" ? "/notes" : "/writeups"} class="footer-link">{cat === "Field Manual" ? "notes" : "writeups"}</a>
-      </nav>
-      <span class="category-badge">{list.length} writeups</span>
-      <h1 class="mt-4 text-3xl font-bold sm:text-4xl">{cat}</h1>
-      <p class="mt-4 max-w-2xl text-muted">{blurb}</p>
-    </div>
-  </section>
+<Base seo={{ title: `${cat}`, description: `${blurb} ${plural(list.length, noun)} by f4zzie.`, jsonLd }}>
+  <PageHero label={plural(list.length, noun)} title={cat} lede={blurb}>
+    <nav aria-label="Breadcrumb" class="crumbs" slot="crumbs" style="margin-bottom:1rem">
+      <a href="/">Home</a><span class="sep">/</span>
+      <a href={manual ? "/notes/" : "/writeups/"}>{manual ? "Field Manual" : "Research"}</a><span class="sep">/</span>
+      <a href="/categories/">Categories</a>
+    </nav>
+    {tags.length > 0 && (
+      <div class="facts">{tags.map((t) => <span class="tag">{t}</span>)}</div>
+    )}
+  </PageHero>
 
-  <section class="section">
-    <div class="container grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-      {list.map((n) => <NoteCard note={n} />)}
+  <section class="band-tight">
+    <div class="wrap-read">
+      <ul class="entries">
+        {ordered.map((n) => <EntryRow note={n} />)}
+      </ul>
+      <p class="meta" style="margin-top:2rem">
+        <a class="arrow-link" href={manual ? "/notes/" : "/writeups/"}>Search all {manual ? "Field Manual pages" : "research"}</a>
+      </p>
     </div>
   </section>
 </Base>

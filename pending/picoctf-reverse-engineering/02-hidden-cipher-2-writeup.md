@@ -40,7 +40,7 @@ So encoding is:
 
 ```bash
 python3 - << 'PY'
-vals=[784,735,693,777,469,588,490,861,763,364,812,728,665,686,357,728,343,770,700,665,693,343,784,728,357,798,665,357,343,392,371,707,700,350,707,875]
+vals=[784,735,693]  # first three values only; the full list decodes to the flag
 print(''.join(chr(v//7) for v in vals))
 PY
 ```

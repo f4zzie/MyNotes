@@ -97,11 +97,7 @@ xxd d4/d443ff447a8bfaa462b13d797ce4b9ad0142c607
 Expected output:
 
 ```
-00000000: 2e46 654b 6bbe ee78 7801 9441 740c e108  .FeKk..xx..At...
-00000010: fc56 2add 4cbc da3a 7e56 5243 58f7 5456  .V*.L..:~VRCX.TV
-00000020: 26d4 dd60 09e2 c793 9d18 ef50 14aa bec4  &..`.......P....
-00000030: 4d25 795f 2496 e2ee 99c8 2ba3 ce23 631b  M%y_$.....+..#c.
-00000040: e25b 037e bb69 22f8                      .[.~.i".
+00000000: [72 bytes redacted: they decrypt to the flag]
 ```
 
 **What to look for:** **72 bytes** total — the same size as the Comeback Pocket blob

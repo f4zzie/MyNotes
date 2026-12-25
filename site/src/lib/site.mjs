@@ -2,29 +2,58 @@
 export const SITE = {
   name: "f4zzie.dev",
   author: "f4zzie",
-  title: "f4zzie.dev | Cybersecurity Research, CTF Writeups & Malware Analysis",
+  title: "f4zzie.dev | Application security, API security and security research",
   description:
-    "Cybersecurity research vault by f4zzie: hands-on malware analysis, reverse engineering, binary exploitation, Hack The Box and CTF writeups with full attack chains.",
+    "f4zzie builds software, investigates how applications can be abused, and engineers security controls that can be tested and verified. Projects, Hack The Box and CTF research, and a penetration-testing field manual.",
+  // The one-line positioning used on the homepage and in structured data; it matches the GitHub profile.
+  statement: "I build software, investigate how applications can be abused, and engineer security controls that can be tested and verified.",
+  role: "Student working towards application and API security engineering",
+  now: "Preparing for HTB CPTS.",
   url: "https://f4zzie.dev",
   ogImage: "/og-default.png",
   twitter: "@f4zzi3",
   github: "https://github.com/f4zzie",
+  repo: "https://github.com/f4zzie/MyNotes",
   x: "https://x.com/f4zzi3",
   htb: "https://app.hackthebox.com/profile/1381395",
   email: "contact@f4zzie.dev",
   keywords: [
-    "cybersecurity",
+    "application security",
+    "API security",
+    "penetration testing",
+    "Hack The Box",
+    "CTF writeups",
     "malware analysis",
     "reverse engineering",
     "binary exploitation",
-    "CTF writeups",
-    "Hack The Box",
-    "pwn",
-    "red team",
-    "penetration testing",
-    "picoCTF",
+    "Active Directory",
+    "CPTS",
   ],
 };
+
+// Primary destinations, in navigation order. `match` lists the URL prefixes that make an
+// item current, so an article under /notes/ highlights the section it is listed in.
+export const NAV = [
+  { href: "/", label: "Home" },
+  { href: "/projects/", label: "Projects" },
+  { href: "/writeups/", label: "Research" },
+  { href: "/notes/", label: "Field Manual" },
+  { href: "/about/", label: "About" },
+  { href: "/contact/", label: "Contact" },
+];
+
+// Which primary destination a path belongs to. Every article lives under /notes/<id>/, so
+// the path decides between Research (writeups) and the Field Manual (notes/field-manual).
+export function navCurrent(pathname) {
+  const p = String(pathname || "/").replace(/\/?$/, "/");
+  if (p === "/") return "/";
+  if (p.startsWith("/projects/")) return "/projects/";
+  if (p === "/notes/" || p.startsWith("/notes/field-manual/") || p === "/category/field-manual/") return "/notes/";
+  if (p.startsWith("/notes/") || p.startsWith("/writeups/") || p.startsWith("/category/") || ["/tags/", "/archives/", "/categories/"].includes(p)) return "/writeups/";
+  if (p.startsWith("/about/")) return "/about/";
+  if (p.startsWith("/contact/")) return "/contact/";
+  return null;
+}
 
 // category display name -> { color, slug, blurb } — colors carried over from
 // the previous React build's categoryMeta.ts so the brand is unchanged.

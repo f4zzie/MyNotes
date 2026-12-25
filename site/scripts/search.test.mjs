@@ -98,11 +98,11 @@ test("reset removes only search parameters and preserves the section route", () 
 
 test("shared tags expose a separate exact-filter link for each section", () => {
   assert.deepEqual(tagListings(notes, "ACTIVE-DIRECTORY"), [
-    { key: "notes", label: "Notes", count: 1, url: "/notes/?tag=active-directory" },
-    { key: "writeups", label: "Writeups", count: 1, url: "/writeups/?tag=active-directory" },
+    { key: "notes", label: "Field Manual", count: 1, url: "/notes/?tag=active-directory" },
+    { key: "writeups", label: "Research", count: 1, url: "/writeups/?tag=active-directory" },
   ]);
   assert.deepEqual(tagListings(notes, "CPTS"), [
-    { key: "notes", label: "Notes", count: 1, url: "/notes/?tag=cpts" },
+    { key: "notes", label: "Field Manual", count: 1, url: "/notes/?tag=cpts" },
   ]);
   assert.deepEqual(tagListings(notes, "active"), []);
 });
