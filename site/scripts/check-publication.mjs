@@ -102,6 +102,14 @@ export function checkPublication(distDir, options = {}) {
     });
   }
 
+  verify("listing pages do not ship the search-failure message in static HTML", () => {
+    // Crawlers and text readers run no JavaScript; if the fallback text is in the HTML they
+    // report that search failed even when it works.
+    for (const section of ["notes", "writeups"]) {
+      assert.ok(!/could not load/i.test(html(`/${section}/`)), `/${section}/ contains the fallback message`);
+    }
+  });
+
   verify("every tag exposes the exact section counts and filter links", () => {
     const page = html("/tags/");
     const links = [...page.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map((match) => ({

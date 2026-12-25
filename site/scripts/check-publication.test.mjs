@@ -40,7 +40,7 @@ function fixture(t) {
     });
     put(`${section}/index.html`, rows.join(""));
   }
-  put("tags/index.html", '<a href="/notes/?tag=shared">shared (Notes) <b>1</b></a><a href="/writeups/?tag=shared">shared (Writeups) <b>1</b></a>');
+  put("tags/index.html", '<a href="/notes/?tag=shared">shared (Field Manual) <b>1</b></a><a href="/writeups/?tag=shared">shared (Research) <b>1</b></a>');
   put("images/htb-active-cover.png", image);
   put("search-index.json", JSON.stringify(index));
   put("rss.xml", `<rss><channel>${index.map((entry) => `<item><link>${origin}${entry.url}</link></item>`).join("")}</channel></rss>`);
@@ -70,7 +70,7 @@ test("built-publication guard rejects omitted search bodies and changed original
 test("built-publication guard rejects cross-section listings and missing shared-tag links", (t) => {
   const { dir, put, index, options } = fixture(t);
   put("notes/index.html", `<a href="${index[1].url}" data-id="${index[1].id}" data-entry="${encode(JSON.stringify(index[1]))}">Active</a>`);
-  put("tags/index.html", '<a href="/notes/?tag=shared">shared (Notes) <b>2</b></a>');
+  put("tags/index.html", '<a href="/notes/?tag=shared">shared (Field Manual) <b>2</b></a>');
   const result = checkPublication(dir, options);
   assert.ok(result.errors.some((error) => error.check.startsWith("isolated notes")));
   assert.ok(result.errors.some((error) => error.check.startsWith("every tag")));

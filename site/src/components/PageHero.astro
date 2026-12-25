@@ -1,0 +1,13 @@
+---
+// Header band for list and profile pages: label, display title, lede and optional slots.
+const { label, title, lede, grid = false } = Astro.props;
+---
+<section class:list={["page-hero", { "grid-bg": grid }]}>
+  <div class="wrap">
+    <slot name="crumbs" />
+    {label && <span class="label label-accent">{label}</span>}
+    <h1>{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+</section>

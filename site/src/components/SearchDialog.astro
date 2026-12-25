@@ -1,0 +1,36 @@
+---
+import { PROJECTS, projectUrl } from "../lib/projects.mjs";
+
+// Pages and projects the global search can jump to without loading the note index.
+const destinations = [
+  { title: "Projects", url: "/projects/", description: "Engineering portfolio and case studies", group: "Pages" },
+  { title: "Research", url: "/writeups/", description: "HTB, CTF, malware and reverse-engineering writeups", group: "Pages" },
+  { title: "Field Manual", url: "/notes/", description: "CPTS and internal penetration-testing notes", group: "Pages" },
+  { title: "About", url: "/about/", description: "Profile, skills and achievements", group: "Pages" },
+  { title: "Contact", url: "/contact/", description: "Email and profiles", group: "Pages" },
+  { title: "Categories", url: "/categories/", description: "Every category", group: "Pages" },
+  { title: "Tags", url: "/tags/", description: "Every tag", group: "Pages" },
+  { title: "Archives", url: "/archives/", description: "Everything by year", group: "Pages" },
+  ...PROJECTS.map((p) => ({ title: p.name, url: projectUrl(p), description: p.summary, keywords: [p.kind, ...p.stack].join(" "), group: "Projects" })),
+];
+---
+<dialog class="search-dialog" id="search-dialog" aria-label="Search f4zzie.dev">
+  <form method="dialog" class="sd-head" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <label for="sd-input" class="sr-only">Search projects, research and the field manual</label>
+    <input id="sd-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search projects, research and the field manual"
+      role="combobox" aria-expanded="true" aria-controls="sd-list" aria-autocomplete="list" />
+    <button type="submit" class="icon-btn" value="close" aria-label="Close search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </form>
+  <div class="sd-body">
+    <div id="sd-list" role="listbox" aria-label="Results"></div>
+    <p id="sd-status" class="sr-only" role="status" aria-live="polite"></p>
+  </div>
+  <div class="sd-foot" aria-hidden="true">
+    <span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span>
+    <span>Quotes for a phrase, | for either</span>
+  </div>
+  <script type="application/json" id="sd-destinations" set:html={JSON.stringify(destinations).replace(/</g, "\\u003c")} />
+</dialog>

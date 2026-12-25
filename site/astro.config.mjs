@@ -7,6 +7,7 @@ import { join, relative } from "node:path";
 import { slug as githubSlug } from "github-slugger";
 import { remarkWikilinkImages } from "./src/plugins/remark-wikilink-images.mjs";
 import { remarkWikilinks } from "./src/plugins/remark-wikilinks.mjs";
+import { rehypeTaskLabels } from "./src/plugins/rehype-task-labels.mjs";
 
 // note folder -> slug -> mtime, scanned once at config load for sitemap lastmod
 // (notes carry no `date:` field, so the file's modified time is the best signal)
@@ -45,6 +46,7 @@ export default defineConfig({
       wrap: false,
     },
     remarkPlugins: [remarkWikilinkImages, remarkWikilinks],
+    rehypePlugins: [rehypeTaskLabels],
   },
   vite: {
     plugins: [tailwindcss()],

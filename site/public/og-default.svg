@@ -1,32 +1,32 @@
 <svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Default Open Graph card. Rasterised to og-default.png by scripts/sync-images.mjs. -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#07111f"/>
-      <stop offset="1" stop-color="#0d1b2e"/>
-    </linearGradient>
-    <linearGradient id="teal" x1="120" y1="240" x2="820" y2="300" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#2dd4bf"/>
-      <stop offset="1" stop-color="#7dd3fc"/>
-    </linearGradient>
-    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
-      <path d="M42 0H0V42" fill="none" stroke="#2dd4bf" stroke-opacity="0.08" stroke-width="1"/>
+    <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M56 0H0V56" fill="none" stroke="#ece8de" stroke-opacity="0.05" stroke-width="1"/>
     </pattern>
+    <radialGradient id="fade" cx="0.78" cy="0" r="0.9">
+      <stop offset="0" stop-color="#121311" stop-opacity="0"/>
+      <stop offset="1" stop-color="#121311" stop-opacity="1"/>
+    </radialGradient>
   </defs>
-
-  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="#121311"/>
   <rect width="1200" height="630" fill="url(#grid)"/>
-  <circle cx="1000" cy="120" r="360" fill="#2dd4bf" fill-opacity="0.08"/>
+  <rect width="1200" height="630" fill="url(#fade)"/>
+  <rect x="96" y="96" width="1008" height="2" fill="#ece8de"/>
 
-  <g font-family="'Merriweather Sans','Segoe UI',sans-serif">
-    <text x="120" y="150" fill="#2dd4bf" font-size="26" font-weight="700" letter-spacing="6">CYBERSECURITY RESEARCH VAULT</text>
-    <text x="118" y="300" fill="#ffffff" font-size="88" font-weight="800">f4zzie<tspan fill="#2dd4bf">.dev</tspan></text>
-    <text x="120" y="380" fill="#bac7d5" font-size="34" font-weight="400">Malware analysis · Reverse engineering</text>
-    <text x="120" y="428" fill="#bac7d5" font-size="34" font-weight="400">Binary exploitation · HTB &amp; CTF writeups</text>
+  <g font-family="'IBM Plex Mono','DejaVu Sans Mono',monospace" font-size="24" fill="#908d83">
+    <text x="96" y="146">f4zzie<tspan fill="#9fd18c">.dev</tspan></text>
+    <text x="1104" y="146" text-anchor="end">application security · API security · offensive security</text>
   </g>
 
-  <g font-family="'JetBrains Mono',monospace">
-    <rect x="120" y="490" width="220" height="52" rx="10" fill="#2dd4bf" fill-opacity="0.12" stroke="#2dd4bf" stroke-opacity="0.4"/>
-    <text x="150" y="524" fill="#2dd4bf" font-size="24" font-weight="500">$ whoami</text>
-    <text x="370" y="524" fill="#7dd3fc" font-size="24">red teamer · bug bounty · CTF</text>
+  <g font-family="'Fraunces','Georgia','DejaVu Serif',serif" fill="#ece8de" font-size="52">
+    <text x="96" y="248">I build software, investigate how</text>
+    <text x="96" y="314">applications can be <tspan fill="#9fd18c" font-style="italic">abused</tspan>, and</text>
+    <text x="96" y="380">engineer security controls that</text>
+    <text x="96" y="446">can be tested and verified.</text>
+  </g>
+
+  <g font-family="'IBM Plex Mono','DejaVu Sans Mono',monospace" font-size="22" fill="#bdb9ae">
+    <text x="96" y="540">Projects · Hack The Box and CTF research · Penetration-testing field manual</text>
   </g>
 </svg>

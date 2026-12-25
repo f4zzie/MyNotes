@@ -1,0 +1,78 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import ProjectRow from "../../components/ProjectRow.astro";
+import Status from "../../components/Status.astro";
+import { SITE } from "../../lib/site.mjs";
+import { PROJECTS, PROJECT_GROUPS, projectsInGroup, projectUrl } from "../../lib/projects.mjs";
+
+const lead = PROJECTS.find((p) => p.slug === "apisec");
+const secondary = ["purple-team-platform", "soko-bei"].map((s) => PROJECTS.find((p) => p.slug === s)).filter(Boolean);
+
+const jsonLd = [{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Projects",
+  url: `${SITE.url}/projects/`,
+  description: "Software and security engineering projects by f4zzie, each with a case study.",
+  hasPart: PROJECTS.map((p) => ({ "@type": "SoftwareSourceCode", name: p.name, codeRepository: p.repo, url: `${SITE.url}${projectUrl(p)}`, description: p.summary })),
+}];
+---
+<Base seo={{ title: "Projects", description: `${PROJECTS.length} software and security engineering projects: an API reconnaissance platform, detection-engineering and cloud attack-path tools, secure web and mobile applications, and a compiler.`, jsonLd }}>
+  <PageHero label="Projects" grid={true}
+    title="Software I built, and the security engineering in it"
+    lede="Each case study says what the project does today, how it is built, the decisions behind it, how it is defended, and what is not finished or not tested yet. The repositories hold the code, tests and documentation." />
+
+  {lead && (
+    <section class="band" aria-labelledby="featured-title">
+      <div class="wrap">
+        <h2 id="featured-title" class="sr-only">Featured projects</h2>
+        <article class="feature">
+          <div>
+            <span class="label">{lead.kind} · {lead.stack.join(" · ")}</span>
+            <h3 class="display" style="font-size:var(--fs-xl);margin:.75rem 0 1rem"><a href={projectUrl(lead)}>{lead.name}</a></h3>
+            <p style="color:var(--ink-2)">{lead.summary}</p>
+            <p><Status state={lead.statusState} text={lead.status} /></p>
+            <a href={projectUrl(lead)} class="arrow-link">Read the case study</a>
+          </div>
+          <figure class="shot shot-tilt">
+            <img src={lead.shots[0].src} alt={lead.shots[0].alt} width={lead.shots[0].width} height={lead.shots[0].height} loading="eager" decoding="async" />
+          </figure>
+        </article>
+        <div class="two-col" style="margin-top:4rem">
+          {secondary.map((p) => (
+            <article>
+              <figure class="shot" style={p.phones ? "max-width:14rem" : undefined}>
+                <img src={p.shots[0].src} alt={p.shots[0].alt} width={p.shots[0].width} height={p.shots[0].height} loading="lazy" decoding="async" />
+              </figure>
+              <span class="label" style="display:block;margin-top:1.25rem">{p.kind}</span>
+              <h3 class="display" style="font-size:var(--fs-lg);margin:.4rem 0 .6rem"><a href={projectUrl(p)}>{p.shortName || p.name}</a></h3>
+              <p style="color:var(--ink-2);font-size:var(--fs-sm);margin:0 0 .75rem">{p.summary}</p>
+              <Status state={p.statusState} />
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {PROJECT_GROUPS.map((g) => (
+    <section class="band-tight" aria-labelledby={`g-${g.key}`}>
+      <div class="wrap">
+        <div class="sec-head">
+          <div><h2 id={`g-${g.key}`}>{g.label}</h2><p class="meta" style="margin:.5rem 0 0">{g.blurb}</p></div>
+          <span class="meta">{projectsInGroup(g.key).length}</span>
+        </div>
+        <ul class="work-list">
+          {projectsInGroup(g.key).map((p) => <ProjectRow project={p} />)}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="band-tight">
+    <div class="wrap">
+      <p class="meta">Status markers: <Status state="working" /> · <Status state="complete" /> · <Status state="prototype" /> · <Status state="in-progress" /> · <Status state="contribution" text="Contribution to someone else's project" /></p>
+    </div>
+  </section>
+</Base>

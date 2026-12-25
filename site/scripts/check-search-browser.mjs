@@ -255,7 +255,7 @@ async function main() {
       await call("Page.navigate", { url: `${origin}/tags/` }, session);
       await waitFor(() => evaluate("location.pathname === '/tags/' && document.readyState === 'complete' && Boolean(document.querySelector('.tag-cloud'))"), "Tags page ready");
       const selector = `.tag-cloud a[href="/${section}/?tag=${tag}"]`;
-      const label = section === "notes" ? "Notes" : "Writeups";
+      const label = section === "notes" ? "Field Manual" : "Research";
       const count = ordered[section].filter((entry) => entry.tags.includes(tag)).length;
       assert.ok(count > 0, `Expected a real ${section} shared-tag example`);
       assert.equal(await evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent.replace(/\\s+/g, ' ').trim()`), `${tag} (${label}) ${count}`);

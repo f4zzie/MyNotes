@@ -11,10 +11,13 @@ manual.
 
 | Section | What it is | Where |
 |---|---|---|
-| **Featured writeups** | End-to-end writeups promoted with `status: official`, written to a consistent standard (recon, exploitation, why it works, remediation). Start with [HTB Active](https://f4zzie.dev/notes/htb-writeup/active/): anonymous SMB → Group Policy Preferences password → Kerberoasting. | `pending/htb-writeup/active.md` |
-| **Writeups** | CTF writeups (picoCTF, perfectRoot, other events), HTB machines, malware-analysis reports | `pending/<category>/` → `/writeups` |
-| **Field manual** | Reference notes for internal penetration testing, phase by phase, plus exam and report playbooks. These are study notes, not original research. | `pending/field-manual/` → `/notes` |
+| **Projects** | Engineering portfolio: one case study per project (problem, architecture, decisions, threats and controls, status and limits), written from each repository's own documentation. | `site/src/lib/projects.mjs` → `/projects/<slug>/` |
+| **Research** | CTF writeups (picoCTF, perfectRoot, other events), HTB machines, malware-analysis reports. Writeups promoted with `status: official` are featured, starting with [HTB Active](https://f4zzie.dev/notes/htb-writeup/active/). | `pending/<category>/` → `/writeups` |
+| **Field Manual** | Reference notes for internal penetration testing, phase by phase, plus exam and report playbooks. These are study notes, not original research. | `pending/field-manual/` → `/notes` |
 | **Safaricom CTF** | Team writeups with "why it works" and "how to defend" sections. Kept in the repo, not built into the site. | `safaricomCTF/` |
+
+Every note keeps its `/notes/<id>/` URL whichever section lists it. Categories, tags, archives and the
+RSS feed cover both sections.
 
 The site lists every note whose frontmatter does not say `published: false`. Counts shown on the
 site (writeups, field-manual pages, categories) are computed in one place, `getSiteStats()` in
@@ -73,6 +76,11 @@ npm run preview
 
 Screenshots live in `images/` and are embedded as `![[filename.png|Descriptive alt text]]`; the build
 copies the images a published note uses into the site.
+
+The design system is code, not a document: colour, type, spacing and layout tokens are CSS variables
+at the top of `site/src/styles/global.css` (dark and light themes), and the shared components are in
+`site/src/components/`. Profile facts and achievement counts are in `site/src/lib/profile.mjs`; a CV
+appears on the About page only if `site/public/cv.pdf` exists.
 
 Pull requests run [Site check](.github/workflows/site-check.yml). Pushing to `main` deploys to
 GitHub Pages through [deploy-site.yml](.github/workflows/deploy-site.yml).

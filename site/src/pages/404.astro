@@ -2,14 +2,15 @@
 import Base from "../layouts/Base.astro";
 ---
 <Base seo={{ title: "Page not found", noindex: true }}>
-  <section class="section">
-    <div class="container flex flex-col items-center py-20 text-center">
-      <p class="font-mono text-6xl font-bold text-primary">404</p>
-      <h1 class="mt-4 text-3xl font-bold">This page slipped the sandbox.</h1>
-      <p class="mt-3 max-w-md text-muted">The page you're looking for doesn't exist or has moved.</p>
-      <div class="mt-8 flex gap-3">
-        <a href="/" class="btn btn-primary">Home</a>
-        <a href="/notes" class="btn btn-outline">Browse notes</a>
+  <section class="page-hero grid-bg">
+    <div class="wrap">
+      <span class="label label-accent">HTTP 404</span>
+      <h1>That page isn't here.</h1>
+      <p class="lede">The address may have a typo, or the page may have moved. Search finds projects, research and the field manual in one place.</p>
+      <div class="actions">
+        <a href="/writeups/" class="btn btn-primary" id="nf-search">Search the site</a>
+        <a href="/" class="btn">Home</a>
+        <a href="/notes/" class="btn">Field Manual</a>
       </div>
     </div>
   </section>

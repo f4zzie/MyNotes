@@ -1,43 +1,53 @@
 ---
 import Base from "../layouts/Base.astro";
-import Panel from "../components/Panel.astro";
+import PageHero from "../components/PageHero.astro";
 import { SITE, CATEGORY_META, slugifyCategory } from "../lib/site.mjs";
-import { getArchiveNotes, groupByCategory, getSiteStats } from "../lib/notes.mjs";
+import { getArchiveNotes, groupByCategory, getSiteStats, isFieldManual } from "../lib/notes.mjs";
 
 const notes = await getArchiveNotes();
 const stats = await getSiteStats();
 const byCat = groupByCategory(notes);
 const categories = [...byCat.keys()].sort((a, b) => a.localeCompare(b));
+const research = categories.filter((c) => !byCat.get(c).every(isFieldManual));
+const manual = categories.filter((c) => byCat.get(c).every(isFieldManual));
 
 const jsonLd = [{
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   name: "Categories",
   url: `${SITE.url}/categories/`,
-  description: "All writeup categories on f4zzie.dev.",
+  description: "Every category on f4zzie.dev.",
 }];
 ---
-<Base
-  seo={{ title: "Categories", description: `Browse ${stats.published} published notes (${stats.writeups} writeups and ${stats.fieldManual} field-manual pages) across ${categories.length} categories.`, jsonLd }}
-  footer={{ noteCount: notes.length, categoryCount: categories.length }}
->
-  <div class="page-head">
-    <span class="eyebrow">categories</span>
-    <h1>Categories</h1>
-    <p>{categories.length} categories, {stats.published} published notes: {stats.writeups} writeups and {stats.fieldManual} field-manual pages.</p>
-  </div>
+<Base seo={{ title: "Categories", description: `Browse ${stats.published} published notes (${stats.writeups} writeups and ${stats.fieldManual} field-manual pages) across ${categories.length} categories.`, jsonLd }}>
+  <PageHero label="Browse" title="Categories"
+    lede={`${categories.length} categories, ${stats.published} published notes: ${stats.writeups} writeups and ${stats.fieldManual} field-manual pages.`} />
 
-  {categories.length === 0 ? (
-    <div class="empty-state"><p class="es-msg">// no categories yet — writeups are being rebuilt.</p></div>
-  ) : categories.map((c) => (
-    <a href={`/category/${slugifyCategory(c)}/`} class="cat-row">
+  <section class="band-tight">
+    <div class="wrap two-col">
       <div>
-        <div class="cr-name">{c}</div>
-        {CATEGORY_META[c]?.blurb && <div class="cr-blurb">{CATEGORY_META[c].blurb}</div>}
+        <div class="sec-head"><h2>Research</h2><a href="/writeups/" class="more">Search writeups →</a></div>
+        <ul class="index-table">
+          {research.map((c) => (
+            <li><a href={`/category/${slugifyCategory(c)}/`}>
+              <span><span class="name">{c}</span>{CATEGORY_META[c]?.blurb && <span class="blurb">{CATEGORY_META[c].blurb}</span>}</span>
+              <span class="count">{byCat.get(c).length}</span>
+            </a></li>
+          ))}
+        </ul>
       </div>
-      <span class="cr-count">{byCat.get(c).length}</span>
-    </a>
-  ))}
-
-  <Panel slot="panel" />
+      <div>
+        <div class="sec-head"><h2>Field Manual</h2><a href="/notes/" class="more">Open the manual →</a></div>
+        <ul class="index-table">
+          {manual.map((c) => (
+            <li><a href={`/category/${slugifyCategory(c)}/`}>
+              <span><span class="name">{c}</span>{CATEGORY_META[c]?.blurb && <span class="blurb">{CATEGORY_META[c].blurb}</span>}</span>
+              <span class="count">{byCat.get(c).length}</span>
+            </a></li>
+          ))}
+        </ul>
+        <p class="meta" style="margin-top:1.5rem">Looking for a technique? <a class="link" href="/tags/">Browse all tags</a> or the <a class="link" href="/archives/">archives</a>.</p>
+      </div>
+    </div>
+  </section>
 </Base>

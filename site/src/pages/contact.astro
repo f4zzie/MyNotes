@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { SITE } from "../lib/site.mjs";
+
+const channels = [
+  { k: "Email", v: SITE.email, href: `mailto:${SITE.email}`, d: "Roles, research questions and anything else." },
+  { k: "GitHub", v: "github.com/f4zzie", href: SITE.github, d: "Source for every project; open an issue on the repository for a bug.", me: true },
+  { k: "X", v: "@f4zzi3", href: SITE.x, d: "Short updates.", me: true },
+  { k: "Hack The Box", v: "HTB profile", href: SITE.htb, d: "Platform profile." },
+  { k: "RSS", v: "f4zzie.dev/rss.xml", href: "/rss.xml", d: "Every new writeup and field-manual page." },
+];
+
+const jsonLd = [{
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  name: "Contact f4zzie",
+  url: `${SITE.url}/contact/`,
+  mainEntity: { "@type": "Person", name: "f4zzie", email: `mailto:${SITE.email}`, url: SITE.url, sameAs: [SITE.github, SITE.x, SITE.htb] },
+}];
+---
+<Base seo={{ title: "Contact", description: `Contact f4zzie by email at ${SITE.email}, or on GitHub, X and Hack The Box.`, jsonLd }}>
+  <PageHero label="Contact" title="Get in touch" lede="Email is the most direct way to reach me. The profiles below link to the same person." />
+  <section class="band-tight">
+    <div class="wrap-read">
+      <ul class="contact-list">
+        {channels.map((c) => (
+          <li>
+            <a href={c.href} rel={c.href.startsWith("http") ? (c.me ? "me noreferrer" : "noreferrer") : undefined}>
+              <span class="k">{c.k}</span>
+              <span><span class="v">{c.v}</span><span class="d">{c.d}</span></span>
+              <span class="go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="meta" style="margin-top:2rem">If a writeup exposes something it shouldn't, such as a live credential or a flag, please email so it can be removed.</p>
+    </div>
+  </section>
+</Base>

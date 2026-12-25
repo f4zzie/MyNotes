@@ -16,8 +16,8 @@ export function tagListings(notes, tag) {
     counts[isFieldManualId(note.id) ? "notes" : "writeups"]++;
   }
   return [
-    { key: "notes", label: "Notes", count: counts.notes },
-    { key: "writeups", label: "Writeups", count: counts.writeups },
+    { key: "notes", label: "Field Manual", count: counts.notes },
+    { key: "writeups", label: "Research", count: counts.writeups },
   ]
     .filter((section) => section.count > 0)
     .map((section) => ({ ...section, url: `/${section.key}/?tag=${encodeURIComponent(normalized)}` }));
