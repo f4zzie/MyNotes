@@ -23,12 +23,11 @@ const fmt = (d) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", mon
         </div>
         <button type="submit" class="sr-only">Search</button>
       </form>
-      <p id="search-help" class="status-line">Matches titles, headings, commands and full text, including partial words. Several words must all match; use "quotes" for a phrase and | for either.</p>
-
       <div class="finder-row">
         <p id="search-status" class="status-line" role="status" aria-live="polite">{notes.length} notes</p>
         <button type="button" id="reset-search" class="text-btn">Clear search and filters</button>
       </div>
+      <p id="search-help" class="status-line">Matches titles, headings, commands and full text, including partial words. Several words must all match; use "quotes" for a phrase and | for either.</p>
       <!-- Filled by script only: text readers and crawlers that run no JavaScript used to show
            this fallback message as if search had failed. -->
       <div id="search-warning" class="notice" style="display:none" role="status"></div>
@@ -113,6 +112,7 @@ const fmt = (d) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", mon
     let state = readSearchState(location.search);
     let index = items.map((item) => JSON.parse(item.dataset.entry));
     let indexState = "metadata";
+    let shownCategory = "all";
 
     function select(group, buttons, value) {
       for (const button of buttons) {
@@ -172,7 +172,12 @@ const fmt = (d) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", mon
       empty.style.display = results.length > 0 || loading ? "none" : "";
       emptyQ.textContent = state.q.trim() ? `“${state.q.trim()}”` : "these filters";
       status.textContent = loading ? "Loading full-text search…" : `${results.length} of ${items.length} notes match`;
+      status.classList.toggle("is-empty", !loading && results.length === 0);
+      root.classList.toggle("is-searching", Boolean(state.q.trim()));
       select("cat", pills, state.cat);
+      // Only when the category changes, so a strip the reader has swiped stays where they left it.
+      if (state.cat !== shownCategory) revealCategory();
+      shownCategory = state.cat;
       select("tag", tagPills, state.tag);
       const tagActive = normalizeSearch(state.tag) !== "all";
       tagSummary.textContent = tagActive ? `#${state.tag}` : `${tagPills.length - 1} tags`;
@@ -184,13 +189,34 @@ const fmt = (d) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", mon
       }
     }
 
+    // On a phone or tablet the page heading and filters fill the screen, so typing seemed to do nothing.
+    // When a search starts and its outcome is below the fold, bring the search box to the top.
+    // visualViewport excludes the on-screen keyboard.
+    function revealResults() {
+      if (!window.matchMedia("(max-width: 1179px)").matches) return;
+      const outcome = empty.style.display === "none" ? grid : empty;
+      const fold = window.visualViewport?.height || window.innerHeight;
+      if (outcome.getBoundingClientRect().top > fold * 0.6) root.querySelector(".finder").scrollIntoView({ block: "start" });
+    }
+
+    // Keep the chosen category in view in the one-row strip without scrolling the page.
+    function revealCategory() {
+      const active = pills.find((pill) => pill.classList.contains("active"));
+      const bar = active?.parentElement;
+      if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = active.offsetLeft - bar.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+    }
+
     function restore() {
       state = readSearchState(location.search);
       search.value = state.q;
       apply("none");
     }
 
-    search.addEventListener("input", () => apply());
+    search.addEventListener("input", () => {
+      const starting = !state.q.trim() && Boolean(search.value.trim());
+      apply();
+      if (starting) revealResults();
+    });
     // Start downloading the full-text index as soon as someone focuses the box, so it is
     // usually ready by the time they finish typing (it is large on a slow connection).
     search.addEventListener("focus", () => { if (indexState === "metadata") loadIndex(); }, { once: true });
@@ -224,5 +250,9 @@ const fmt = (d) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", mon
     });
     window.addEventListener("popstate", restore);
     restore();
+    // A shared ?q= link should open on its results too, but Back and reload keep the reader's own
+    // scroll position, and a #fragment says where to go.
+    const arrival = performance.getEntriesByType("navigation")[0]?.type;
+    if (state.q.trim() && !location.hash && arrival === "navigate") revealResults();
   })();
 </script>

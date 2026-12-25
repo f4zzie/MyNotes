@@ -21,6 +21,20 @@ export const SKILLS = [
   { area: "Delivery", items: "Docker, GitHub Actions, Gitleaks, Semgrep" },
 ];
 
+// Education, shown on the About page. Only facts already public in the project repositories are
+// filled in. Set `institution`, `programme` or `expected` to a string to show it; null rows are
+// left off the page, so nothing is guessed at.
+export const EDUCATION = {
+  status: "Currently a student, working towards application and API security engineering.",
+  institution: null,
+  programme: null,
+  expected: null,
+  coursework: [
+    { course: "Database Systems course", slug: "agritrack", note: "began as a group project; the current version extends it" },
+    { course: "Compiler course", slug: "kite", note: "a student team project" },
+  ],
+};
+
 const count = (archive, test) => archive.filter(test).length;
 const n = (value, one, many = `${one}s`) => `${value} ${value === 1 ? one : many}`;
 

@@ -121,7 +121,7 @@ nc green-hill.picoctf.net 57942
 The service returned:
 
 ```text
-Access granted: }1a9ftc_oc_ipb50aftc_oc_ip8_99ftc_oc_ip9_TGftc_oc_ip_xehftc_oc_ip_tigftc_oc_ipid_3ftc_oc_ip{FTCftc_oc_ipocipftc_oc_ip
+Access granted: [redacted: the reversed flag with ftc_oc_ip inserted]
 ```
 
 ## Decoding the Flag
@@ -129,7 +129,7 @@ Access granted: }1a9ftc_oc_ipb50aftc_oc_ip8_99ftc_oc_ip9_TGftc_oc_ip_xehftc_oc_i
 First remove every `ftc_oc_ip` substring:
 
 ```text
-}1a9b50a8_999_TG_xeh_tigid_3{FTCocip
+[redacted: the reversed flag]
 ```
 
 Then reverse the remaining string:

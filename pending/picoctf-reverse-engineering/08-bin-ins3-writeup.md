@@ -100,7 +100,7 @@ Confirmed structure:
 Search for relevant strings:
 
 ```bash
-strings -n 5 inner.bin | grep -E "output_flag|cmd.exe /c echo|flagParts|cGljb0NURns0|MTFfNHIzXzRw|MTVfbjA3aDFu|OV8zbDUzXzRm|NzA2NDBlfQo="
+strings -n 5 inner.bin | grep -E "output_flag|cmd.exe /c echo|flagParts|<fragment 1>|<fragment 2>|<fragment 3>|<fragment 4>|<fragment 5>"
 ```
 
 Recovered:
@@ -109,11 +109,11 @@ Recovered:
 - `cmd.exe /c echo`
 - `_ZL9flagParts`
 - encoded fragments:
-- `cGljb0NURns0`
-- `MTFfNHIzXzRw`
-- `MTVfbjA3aDFu`
-- `OV8zbDUzXzRm`
-- `NzA2NDBlfQo=`
+- `<fragment 1>`
+- `<fragment 2>`
+- `<fragment 3>`
+- `<fragment 4>`
+- `<fragment 5>`
 
 From static code/strings, logic is:
 - program attempts to create/open output file
@@ -127,11 +127,11 @@ From static code/strings, logic is:
 import base64
 
 parts = [
-    b'cGljb0NURns0',
-    b'MTFfNHIzXzRw',
-    b'MTVfbjA3aDFu',
-    b'OV8zbDUzXzRm',
-    b'NzA2NDBlfQo='
+    b'<fragment 1>',
+    b'<fragment 2>',
+    b'<fragment 3>',
+    b'<fragment 4>',
+    b'<fragment 5>'
 ]
 
 flag = b''.join(base64.b64decode(p) for p in parts)

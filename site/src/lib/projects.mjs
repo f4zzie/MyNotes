@@ -1,9 +1,10 @@
 // Projects shown on /projects, the homepage and each case study (/projects/<slug>/).
 //
-// Every statement here is taken from the project's own repository (README, docs/, tests and
-// release notes) as of 24 December 2026. Keep `status` honest when a project changes, and
-// never describe planned work as done: each entry has a `limits` list for what is not built
-// or not tested yet.
+// Statements come from each project's own repository (README, docs/, tests and release notes) as
+// of 24 December 2026. Those that a review questioned were checked against the code the next day.
+// Keep `status` honest when a project changes, and never describe planned work as
+// done: each entry has a `limits` list, whose lines say whether something is not implemented,
+// only partly enforced or not tested. site.test.mjs keeps disproved claims from coming back.
 //
 // statusState drives the status marker: working | complete | prototype | in-progress | contribution
 
@@ -21,7 +22,7 @@ export const PROJECTS = [
     group: "security",
     repo: "https://github.com/f4zzie/apisecurity",
     summary:
-      "Self-hosted API reconnaissance and inventory platform. Discovers endpoints from crawling, JavaScript, OpenAPI, Postman, HAR and Burp, records provenance for each one, and enforces one scope policy on every outbound connection.",
+      "Self-hosted API reconnaissance and inventory platform. Discovers endpoints from crawling, JavaScript, OpenAPI, Postman, HAR and Burp, records provenance for each one, and checks its own requests to a target against one deny-by-default scope policy.",
     stack: ["Python", "FastAPI", "Go", "React"],
     status: "Reconnaissance and inventory work; vulnerability checks are planned, not implemented.",
     statusState: "working",
@@ -34,7 +35,7 @@ export const PROJECTS = [
       "An API assessment starts with an inventory, and the endpoints hide in many places: crawled pages, JavaScript bundles, OpenAPI files, Postman collections and HAR or Burp captures. A tool that gathers them sends traffic on its operator's behalf and reads hostile content, so it can become a weapon or a target in its own right.",
     objectives: [
       "Merge endpoints from independent sources into one inventory that keeps the provenance of every entry.",
-      "Never contact anything outside a recorded authorisation and an explicit scope, on any egress path.",
+      "Contact targets only under a recorded authorisation and an explicit scope.",
       "Treat every response, document and external tool as hostile.",
     ],
     architecture: {
@@ -42,25 +43,25 @@ export const PROJECTS = [
       flow: ["CLI / REST / dashboard", "Application services", "Scan orchestrator", "Endpoint pipeline", "Inventory with provenance"],
     },
     decisions: [
-      { title: "One scope policy for every egress path", body: "The native crawler, the proxy used by external tools and the Go worker all ask the same deny-by-default ScopePolicy. Exclusions override inclusions." },
-      { title: "Check the address inside the socket connect", body: "The resolved address is validated on the connection actually dialled, so a second DNS answer (rebinding) is checked again, and a mixed public and private answer is refused whole." },
+      { title: "One scope policy for traffic to targets", body: "The native crawler, the scope proxy and the Go worker apply the same deny-by-default ScopePolicy, and exclusions override inclusions. Passive sources (gau, waybackurls, subfinder) are the exception: they query public datasets about the target, over the host's own network and not through the policy." },
+      { title: "Check the address inside the socket connect", body: "The resolved address is validated on the connection actually dialled, so a second DNS answer (rebinding) is checked again. The Python client and proxy refuse a mixed public and private answer whole; the Go worker checks each address as it dials it." },
       { title: "Authorisation before planning", body: "A scan cannot be planned until the project records an authorisation statement and an explicit scope." },
-      { title: "Say what it does not do", body: "Security testing is not implemented. Every scan, report and API response says so, and the contracts for future test cases are reserved and versioned but nothing executes them." },
+      { title: "Say what it does not do", body: "Security testing is not implemented. Every scan and report says so, and the contracts for future test cases are reserved and versioned but nothing executes them." },
     ],
     security: [
       ["SSRF into loopback, private ranges or cloud metadata", "Special-purpose ranges blocked by default; metadata addresses blocked even when a range is explicitly included"],
       ["Redirect out of scope or credential leak on redirect", "Redirects followed manually with a scope check per hop; credentials dropped on origin change"],
-      ["External tool bypasses the proxy or reads host secrets", "Empty network namespace whose only route is the scope proxy; home, root and temporary folders hidden; scrubbed environment"],
+      ["External tool bypasses the proxy or reads host secrets", "Scrubbed environment always. Where the host has bubblewrap and the Go worker: hidden home, root and temporary folders, and a network namespace whose only route is the scope proxy. Otherwise the tool runs without them and the scan records the limitation"],
       ["Command injection through target-derived text", "Argument arrays only, no shell; option-like and control-character arguments refused"],
       ["Malicious import (YAML tags, alias bombs, XXE, remote $ref)", "Safe loader, size and depth bounds, DTDs rejected, remote references never fetched, Postman scripts never run"],
-      ["Destructive requests", "Safe methods by default; DELETE always refused; validation never probes state-changing operations"],
+      ["Destructive requests", "APIsec's own requests use safe methods and never DELETE. The scope proxy refuses unsafe methods over plain HTTP, but cannot see the method inside an HTTPS tunnel"],
       ["Cross-project access (IDOR) and role escalation", "Project taken from the URL and role from the database; object ids checked against the project; no self-promotion"],
     ],
     securityNote: "Each threat in the repository's threat model names the test that covers it.",
     implementation: [
       "Typer CLI, REST API under /api/v1 and a React dashboard over the same services.",
       "Scan profiles with checkpoints and cancellation; request budgets, rate limits, response and decompression caps.",
-      "Secrets stored as references or ciphertext, redacted before persistence and again in reports; scrypt password hashing.",
+      "Configured credentials stored as references or ciphertext; secrets redacted from discovered events and evidence and again in reports; scrypt password hashing. Uploaded import files are kept as they were uploaded.",
       "Docker Compose deployment with PostgreSQL, Redis and S3-compatible storage, or a single process with SQLite.",
     ],
     challenges: [
@@ -68,7 +69,11 @@ export const PROJECTS = [
       { title: "Path exclusions inside TLS", body: "A proxy cannot see the path of a tunnelled HTTPS request, so it refuses CONNECT to any host that has a path exclusion instead of guessing." },
     ],
     limits: [
-      "Security testing is not implemented: APIsec performs reconnaissance and inventory only and never produces findings.",
+      "Not implemented: security testing. APIsec performs reconnaissance and inventory only and never produces findings.",
+      "Not redacted: an uploaded HAR, Burp or other import is stored whole and unencrypted by the application, including any cookies and tokens in it. Only what is extracted from it is redacted, so remove secrets before uploading.",
+      "Partly enforced: passive tools use the host network outside the scope policy, and some optional tools have only their inputs checked.",
+      "Partly enforced: the per-tool network sandbox needs bubblewrap and the Go worker, and is not available inside the provided containers.",
+      "Partly enforced: method rules, DELETE included, do not reach inside HTTPS tunnels used by external tools and browser pages.",
     ],
     evidence: [
       { label: "Threat model", href: "https://github.com/f4zzie/apisecurity/blob/main/docs/threat-model.md" },
@@ -83,11 +88,12 @@ export const PROJECTS = [
     group: "security",
     repo: "https://github.com/f4zzie/purple-team-platform",
     summary:
-      "Answers whether a behaviour run in a lab was detected, how fast, and if not, which link in the chain broke: telemetry, rule or alert. A miss becomes a reviewed Sigma rule draft that a second run can confirm.",
+      "Answers whether a behaviour run in a lab was detected, how fast, and if not, which link in the chain broke: telemetry, rule or alert. A miss can become a Sigma rule draft for review, which a second run can test.",
     stack: ["Python", "FastAPI", "React", "Go agent", "Sigma"],
     status: "Prototype (0.2.0.dev1): tested end to end, not yet used in daily operation or on Windows hosts.",
     statusState: "prototype",
     featured: false,
+    licence: "Apache-2.0",
     shots: [
       { src: "/projects/purple-team/overview.webp", width: 1360, height: 860, alt: "Overview screen with synthetic data: the share of expectations detected, a bar breakdown of where detection broke, and lists of items that need attention.", caption: "Overview with synthetic demo data." },
       { src: "/projects/purple-team/run-telemetry-missing.webp", width: 1360, height: 860, alt: "A run of the LSASS memory access simulation judged telemetry missing: the timeline shows execution succeeded but the telemetry, rule and alert steps were not reached.", caption: "A run where collection, not the rule, failed: the verdict says so instead of calling it a miss." },
@@ -123,9 +129,10 @@ export const PROJECTS = [
       { title: "Silence is ambiguous", body: "A rule's silence looks the same as a gap in the imported SIEM archive. The platform reports 'insufficient evidence' or 'telemetry missing' rather than claiming a miss it cannot prove." },
     ],
     limits: [
-      "The Windows agent compiles but has never been run; Sysmon parsing was tested with SigmaHQ's published events, not a live host.",
-      "The Wazuh lookup was tested with Wazuh 4.14.12 and one Linux host, not an existing installation.",
-      "Agent execution was tested only with harmless programs on Linux.",
+      "Partly implemented: rule drafts follow fixed patterns, and some behaviours get only written advice.",
+      "Not tested: the Windows agent compiles but has never been run; Sysmon parsing was tested with SigmaHQ's published events, not a live host.",
+      "Tested narrowly: the Wazuh lookup was tried with Wazuh 4.14.12 and one Linux host, not an existing installation.",
+      "Tested narrowly: agent execution was tried only with harmless programs on Linux.",
     ],
     evidence: [
       { label: "Release status", href: "https://github.com/f4zzie/purple-team-platform/blob/main/docs/RELEASE_STATUS.md" },
@@ -146,6 +153,7 @@ export const PROJECTS = [
     status: "Limited beta candidate, pending security review; not for production decisions without your own tests.",
     statusState: "prototype",
     featured: false,
+    licence: "Apache-2.0",
     shots: [
       { src: "/projects/vulnerability-detection/overview.webp", width: 1440, height: 900, alt: "Overview of findings judged by detectability, with a matrix of criticality against detection status and a list of telemetry worth adding.", caption: "Overview: findings sorted by whether current telemetry could detect them." },
       { src: "/projects/vulnerability-detection/not-detectable.webp", width: 1440, height: 900, alt: "A finding marked not detectable with current telemetry, listing the observable behaviours and which log source would supply each missing field.", caption: "'Not detectable with current telemetry' is a valid answer, with the missing source named." },
@@ -163,12 +171,12 @@ export const PROJECTS = [
       flow: ["Import findings", "Offline enrichment", "Class and behaviours", "Telemetry gap", "Sigma rule + test", "Report"],
     },
     decisions: [
-      { title: "Work offline", body: "Enrichment comes from a bundled snapshot, so no network is needed and results are reproducible." },
-      { title: "Publish the weak numbers", body: "The README leads with a 29.6% recall on an external OWASP Core Rule Set hold-out and states that basic rules find 3% of evasive variants." },
+      { title: "Work offline", body: "By default enrichment comes from a bundled snapshot of 89 CVEs, which keeps results reproducible without a network. Other CVEs need the online feeds, or details supplied by the scanner." },
+      { title: "Publish the weak numbers", body: "The README leads with a 29.6% recall on an external OWASP Core Rule Set test set and states that basic rules find 3% of evasive variants." },
       { title: "Allow 'not detectable'", body: "When the collected telemetry cannot show an attack, the answer says so and names the field and source that would." },
     ],
     security: [
-      ["Overstating what the rules catch", "Synthetic recall reported separately from an independent hold-out; the same-author bias of synthetic tests is stated"],
+      ["Overstating what the rules catch", "Synthetic recall reported separately from recall on external requests; the same-author bias of the synthetic tests is stated"],
       ["Untested query conversions", "Elasticsearch and Loki queries run in local servers; Splunk queries are labelled converted, never run"],
     ],
     implementation: [
@@ -177,12 +185,12 @@ export const PROJECTS = [
       "Generates Sigma rules and converts them to Splunk, Elasticsearch and Loki queries; reports in HTML, Markdown and JSON.",
     ],
     challenges: [
-      { title: "Evasive variants", body: "The 91 basic rules find 3% of evasive synthetic variants. Extended versions of 46 behaviours find 83%, at the cost of more alerts on pages that discuss attack syntax." },
+      { title: "Evasive variants", body: "The 91 basic rules find 3% of evasive synthetic variants. The 46 extended rules find 83%, at the cost of more alerts on pages that discuss attack syntax." },
     ],
     limits: [
-      "29.6% recall (148 of 500) on the external level-1 hold-out with basic and extended rules combined.",
-      "Splunk queries were never run; AI providers were tested against stand-in servers only.",
-      "Not tested with production traffic, many users or long operation.",
+      "29.6% recall (148 of 500) on external level-1 requests with basic and extended rules combined. Those requests were inspected during development, so this is not a new blind test.",
+      "Not tested: Splunk queries were never run; AI providers were tested against stand-in servers only.",
+      "Not tested: production traffic, many users or long operation.",
     ],
     evidence: [
       { label: "Release status", href: "https://github.com/f4zzie/vulnerability-detection-platform/blob/main/docs/RELEASE_STATUS.md" },
@@ -231,16 +239,16 @@ export const PROJECTS = [
     implementation: [
       "IAM evaluation covering explicit deny, service and resource control policies, permissions boundaries, resource and trust policies, NotAction/NotResource, variables and conditions.",
       "Network reachability from route tables, gateways, public addresses, security groups and network ACLs.",
-      "29 privilege-escalation techniques; Prowler and Cloud Custodian imports; history between scans and remediation tracking.",
+      "42 privilege-escalation techniques; Prowler and Cloud Custodian imports; history between scans and remediation tracking.",
       "Azure and Google Cloud: inventory and seven checks, without attack paths.",
     ],
     challenges: [
       { title: "What configuration cannot decide", body: "Some conditions only resolve at request time. Instead of picking an answer, the platform marks such results conditional and shows why." },
     ],
     limits: [
-      "No live cloud account was used; the AWS collector is tested against moto.",
-      "Prowler and Cloud Custodian were not run; importers follow their documented formats.",
-      "Many AWS services (ECS, EKS, DynamoDB, API Gateway and others) and VPC peering or transit gateways are not read.",
+      "Not tested: no live cloud account was used; the AWS collector is tested against moto.",
+      "Not tested: Prowler and Cloud Custodian were not run; importers follow their documented formats.",
+      "Not implemented: many AWS services (ECS, EKS, DynamoDB, API Gateway and others) and VPC peering or transit gateways, which are not read.",
     ],
     evidence: [
       { label: "Architecture", href: "https://github.com/f4zzie/cloud-security-platform/blob/main/docs/ARCHITECTURE.md" },
@@ -255,10 +263,10 @@ export const PROJECTS = [
     group: "apps",
     repo: "https://github.com/f4zzie/campusSwap",
     summary:
-      "Campus marketplace on Flutter and Firebase. Firestore rules keep profile data private, check campus email domains (failing closed), and enforce ownership on swaps, counters and notifications.",
+      "Campus marketplace on Flutter and Firebase. Its Firestore rules are written to keep email addresses private, limit trading to campus email domains, and check ownership of listings and swaps; they are tested on an emulator and not yet deployed.",
     stack: ["Flutter", "Dart", "Firebase"],
-    status: "Working, with CI; the security rules are tested on the Firebase emulator.",
-    statusState: "working",
+    status: "App working, with CI. The security rules pass emulator tests but have not been deployed to a live Firebase project.",
+    statusState: "prototype",
     featured: true,
     shots: [],
     problem:
@@ -266,38 +274,40 @@ export const PROJECTS = [
     objectives: [
       "Limit trading to verified accounts on listed campus email domains.",
       "Keep email addresses and push tokens out of public profiles.",
-      "Back every rule with an emulator test.",
+      "Test the rules against the Firebase emulator.",
     ],
     architecture: {
       text: "A Flutter app (Material 3, go_router, Riverpod, Freezed models) uses Firebase Auth, Cloud Firestore and Cloud Messaging, and uploads images to Cloudinary. Firestore holds public profiles, a private account document per user, listings, conversations, swaps, notifications and reports.",
       flow: ["Flutter app (untrusted)", "Firebase Auth", "firestore.rules", "Cloud Firestore"],
     },
     decisions: [
-      { title: "Fail closed on campus membership", body: "isMember() requires a verified email whose domain is in config/campus; if that document is missing, everything is denied." },
+      { title: "Fail closed on campus membership", body: "isMember() requires a verified email whose domain is in config/campus. If that document is missing, nobody can create listings, conversations, messages, swaps, notifications or reports; reading and editing what already exists do not depend on it." },
       { title: "Split public and private profile data", body: "Email and push tokens moved to users/{uid}/private/account, readable only by the owner, with a one-off migration script." },
-      { title: "Validate fields, not just paths", body: "Rules check every field that matters: image URLs must be Cloudinary upload URLs, counters move by one only with the matching favourite document, roles and ratings are immutable from clients." },
+      { title: "Validate fields, not just paths", body: "Rules check every field that matters: image URLs must be Cloudinary upload URLs, the favourite counter moves by one only with the matching favourite document, and a profile's role and rating cannot be edited after it is created." },
     ],
     security: [
       ["Reading another student's email or push tokens", "Private account document, owner only"],
-      ["Any verified email provider joins the marketplace", "Campus domain allow-list; missing config denies everything"],
-      ["Fake or phishing notifications in someone's feed", "Sender and recipient must share the referenced conversation or swap; bounded text; no system types"],
-      ["Inflating favourite or view counters", "Counter changes require the matching favourite document; sellers cannot add their own views"],
+      ["Any verified email provider joins the marketplace", "Campus domain allow-list; without it, nothing new can be created"],
+      ["Fake or phishing notifications in someone's feed", "Sender and recipient must share the referenced conversation or swap; bounded text; no system types. A member can still open a conversation with anyone and then notify them"],
+      ["Inflating favourite or view counters", "Favourites need the matching favourite document; views go up by one at a time and never by the seller, but repeat views count"],
       ["Swap proposal naming an arbitrary owner", "Owner must be the listing's seller; listing active; participants exactly offerer and owner"],
-      ["Self-promotion or rewriting ratings", "role, rating and ratingCount immutable from clients"],
+      ["Self-promotion or rewriting ratings", "New accounts must have the plain user role, and role and rating cannot be changed later. The rating a new account starts with is not checked"],
     ],
     securityNote: "A security assessment in the repository records six findings, each reproduced and fixed with emulator tests.",
     implementation: [
-      "Email and Google sign-in with verification; listings with up to six photos; chat with read receipts; swap proposals accepted in one transaction.",
+      "Email and Google sign-in with verification; listings with up to five photos; chat with read receipts; swap proposals accepted in one transaction.",
       "In-app notification feed and reports; Kenyan shilling formatting; dark mode.",
       "Security-rules tests run against the Firebase emulator in CI.",
     ],
     challenges: [
-      { title: "Uploads without a backend", body: "The app uses an unsigned Cloudinary upload preset, so anyone who extracts it can upload files. The rules stop such files being attached to listings, and the repository documents a signed-upload design through a Cloud Function as the fix." },
+      { title: "Uploads without a backend", body: "The app uses an unsigned Cloudinary upload preset, so anyone who extracts it can upload files. The rules accept any Cloudinary address, not only the app's own account, so they do not stop such a file being attached to a listing. The repository documents a signed-upload design through a Cloud Function as the fix." },
     ],
     limits: [
-      "Image uploads still use an unsigned Cloudinary preset; the signed-upload design needs a small backend and is not built.",
-      "Notifications are written by the sender's client; there is no Cloud Function sender yet.",
-      "Repeat views by the same student still count.",
+      "Not deployed: the rules described here have been tested on the emulator only, so they protect no live project yet.",
+      "Known gap: the rule for creating a profile does not check rating or ratingCount, so a new account can give itself any rating.",
+      "Not implemented: signed image uploads, which need a small backend. Uploads still use an unsigned Cloudinary preset.",
+      "Not implemented: a Cloud Function for notifications; the sender's client writes them.",
+      "Partly enforced: repeat views by the same student still count.",
     ],
     evidence: [
       { label: "Security design", href: "https://github.com/f4zzie/campusSwap/blob/main/docs/security.md" },
@@ -313,7 +323,7 @@ export const PROJECTS = [
     summary:
       "Crowdsourced Kenyan market prices: a Ktor API on Cassandra and MongoDB with one-time-code sign-in and rotating refresh tokens, and an offline-first Android app.",
     stack: ["Kotlin", "Ktor", "Jetpack Compose", "Cassandra", "MongoDB"],
-    status: "Working, with CI.",
+    status: "Working demo, with CI. No SMS provider is connected, so it cannot sign in real phone numbers yet.",
     statusState: "working",
     featured: true,
     phones: true,
@@ -336,12 +346,12 @@ export const PROJECTS = [
     decisions: [
       { title: "Query-first Cassandra tables", body: "Tables are shaped by the reads the app makes: per-market and per-commodity figures, the latest price and daily statistics." },
       { title: "Idempotent submissions", body: "An identical retry returns 200 and a conflicting resubmit returns 409, so the offline queue can retry safely." },
-      { title: "Rotating refresh tokens with reuse detection", body: "Each refresh issues a new token; replaying a used one revokes every session of the account." },
+      { title: "Rotating refresh tokens with reuse detection", body: "Each refresh issues a new token; replaying a used one revokes every refresh token of the account. An access token already issued works until it expires." },
     ],
     security: [
       ["Guessing one-time codes", "Random codes, HMAC-hashed with a per-code salt, 5-minute expiry, locked after 5 wrong attempts, 3 requests per phone per 15 minutes"],
-      ["Stolen refresh token", "256-bit tokens stored only as SHA-256 hashes; rotation on every use; reuse revokes all sessions"],
-      ["Weak or default secrets in production", "Startup guard refuses them outside dev mode, and refuses a too-broad dev-code allow-list in dev mode"],
+      ["Stolen refresh token", "256-bit tokens stored only as SHA-256 hashes; rotation on every use; reuse revokes all of the account's refresh tokens"],
+      ["Weak or default secrets in production", "Startup guard refuses them outside dev mode, and dev mode refuses allow-list entries shorter than five digits after +254"],
       ["Phone numbers in logs", "Masked"],
       ["Container attack surface", "Runs as UID 10001 with a read-only root filesystem, all capabilities dropped and no-new-privileges"],
     ],
@@ -352,9 +362,10 @@ export const PROJECTS = [
       "Backend tests on Testcontainers and Android unit and instrumented tests in CI.",
     ],
     challenges: [
-      { title: "A public demo without real SMS", body: "Dev mode accepts a fixed code, so it is limited to an allow-list of synthetic numbers; the backend refuses an allow-list broad enough to cover real users and refuses a real SMS provider in dev mode." },
+      { title: "A public demo without real SMS", body: "Dev mode accepts a fixed code, so it is limited to an allow-list, which by default holds only synthetic numbers. The backend refuses very short entries and any real SMS provider in dev mode, but a custom entry can still cover up to 10,000 numbers." },
     ],
     limits: [
+      "Not implemented: SMS delivery. Only a console sender exists, so one-time codes reach the server log, not a phone.",
       "Tokens on the phone are in private app storage but not encrypted at rest, so a rooted device exposes the refresh token; rotation limits what a copy is worth.",
       "Screenshot prices are demo data, not observed market prices.",
     ],
@@ -370,7 +381,7 @@ export const PROJECTS = [
     group: "apps",
     repo: "https://github.com/f4zzie/agritrack",
     summary:
-      "Farmer-to-buyer marketplace with a written threat model, CSRF protection, ownership checks in every query, hashed reset tokens and login throttling.",
+      "Farmer-to-buyer marketplace with a written threat model, CSRF protection, ownership and participant checks, hashed reset tokens and login throttling.",
     stack: ["PHP", "MariaDB", "Docker"],
     status: "Working, with CI.",
     statusState: "working",
@@ -383,7 +394,7 @@ export const PROJECTS = [
       "Smallholder farmers sell through brokers. AgriTrack lets hotels, shops and schools buy from them directly and see what the market actually pays per county. It began as a university Database Systems group project, and a security review of the working app found serious bugs.",
     objectives: [
       "A normalised schema built through versioned migrations, with constraints, views, triggers and measured indexes.",
-      "Find and fix the security problems in the course version, with tests that prove each fix.",
+      "Find and fix the security problems in the course version, with tests for the fixes.",
       "Work on a phone and in English and Kiswahili.",
     ],
     architecture: {
@@ -391,7 +402,7 @@ export const PROJECTS = [
       flow: ["Browser", "Caddy (TLS, HSTS)", "PHP 8 app", "MariaDB"],
     },
     decisions: [
-      { title: "Ownership in the WHERE clause", body: "Every query that touches a user's data includes the owner (id = ? AND user_id = ?), so a changed ID in a URL returns nothing." },
+      { title: "Ownership in the WHERE clause", body: "Queries for a user's own records include the owner (id = ? AND user_id = ?), so a changed ID in a URL returns nothing. Conversations check once that the user takes part, and then update by ID." },
       { title: "Indexes justified by EXPLAIN", body: "Indexes were added where EXPLAIN measurements showed they changed the plan." },
       { title: "An honest disease check", body: "The disease-check page offers a photo and a guide to common Kenyan crop problems, with no fake diagnosis." },
     ],
@@ -400,20 +411,21 @@ export const PROJECTS = [
       ["Self-assigning a privileged role at sign-up", "Server accepts only farmer or buyer; require_role() on every role page"],
       ["Account takeover through password reset", "256-bit single-use tokens stored as SHA-256 with a 1-hour expiry set by the database"],
       ["Password guessing", "Per-account and per-IP failure limits"],
-      ["Session fixation and cross-site requests", "Session ID regenerated on login; HttpOnly, SameSite cookies; CSRF token on every form including logout"],
-      ["SQL injection and XSS", "Prepared statements everywhere; output encoding on every echoed value"],
+      ["Session fixation and cross-site requests", "Session ID regenerated on login; HttpOnly, SameSite cookies; CSRF token on forms that change something, including logout"],
+      ["SQL injection and XSS", "Prepared statements wherever a query takes input; output encoding for user-supplied values"],
     ],
-    securityNote: "The case study maps the application to the OWASP Top 10 (2021) and records each finding, its fix and its test.",
+    securityNote: "The case study maps the application to the OWASP Top 10 (2021) and records each finding and its fix, with the test where there is one.",
     implementation: [
       "Listings with availability and growth stage, conversations with a completed-deal action and ratings, harvest reminders, QR labels, CSV and PDF export.",
-      "Full English and Kiswahili interface (386 strings, completeness enforced by a test); installable PWA with an offline listing draft.",
+      "Full English and Kiswahili interface (387 strings, completeness enforced by a test); installable PWA with an offline listing draft.",
       "Unit, integration and end-to-end tests in CI; composer audit and Dependabot; CI actions pinned to commit SHAs.",
     ],
     challenges: [
       { title: "A GIF named shell.php", body: "Uploads kept the client's extension after a MIME check, so a valid GIF named shell.php was stored as PHP under the web root and Apache ran it. All four upload paths now go through one upload class that derives the extension from the detected type." },
     ],
     limits: [
-      "No Content-Security-Policy yet.",
+      "Not implemented: a Content-Security-Policy.",
+      "Not tested: the case study lists no automated test for the sign-up role fix.",
     ],
     evidence: [
       { label: "Security case study", href: "https://github.com/f4zzie/agritrack/blob/master/docs/SECURITY_CASE_STUDY.md" },
@@ -461,7 +473,9 @@ export const PROJECTS = [
     ],
     challenges: [],
     limits: [
-      "The normal launcher does not yet register the client and quote screens; it opens first-run setup, sign-in and the shell.",
+      "Not implemented: the jobs and payments screens, reports, and catalog and user administration.",
+      "Partly implemented: a forced password change is recorded at sign-in, but the app does not make the user complete it yet.",
+      "Partly implemented: the normal launcher does not yet register the client and quote screens; it opens first-run setup, sign-in and the shell.",
     ],
     evidence: [
       { label: "Architecture", href: "https://github.com/f4zzie/uzima/blob/main/docs/architecture.md" },
@@ -475,42 +489,44 @@ export const PROJECTS = [
     group: "systems",
     repo: "https://github.com/f4zzie/kite-compiler",
     summary:
-      "A statically typed teaching language with a C++20 compiler and stack bytecode VM, built as a compiler-course team project; the parser is fuzz-tested.",
+      "A statically typed teaching language with a C++20 compiler and stack bytecode VM, built as a compiler-course team project, with stress tests for deep and malformed input.",
     stack: ["C++20", "CMake"],
     status: "Complete (v1.0.1).",
     statusState: "complete",
     featured: true,
     shots: [],
     problem:
-      "A six-week compiler course: design a small language and build the whole pipeline, from source text to a running program, as one reproducible repository with tests, documentation and a demo.",
+      "A six-week project for a compiler course: design a small language and build the whole pipeline, from source text to a running program, as one reproducible repository with tests, documentation and a demo.",
     objectives: [
       "An inspectable pipeline where every stage has a documented input and output.",
       "No parser generators, LLVM bindings or large dependencies.",
       "Readable compile-time and runtime diagnostics with the source line and a caret.",
     ],
     architecture: {
-      text: "Source text is lexed into tokens, parsed into an AST, checked by a semantic analyser into a typed AST, lowered to custom stack bytecode and run by a small virtual machine. Each stage can be dumped with a CLI command.",
+      text: "Source text is lexed into tokens, parsed into an AST, checked by a semantic analyser into a typed AST, lowered to custom stack bytecode and run by a small virtual machine. CLI commands show the tokens, the AST and the bytecode; the semantic stage has a check command but no dump.",
       flow: [".kite source", "Lexer", "Parser", "Semantic analyser", "Bytecode", "Stack VM"],
     },
     decisions: [
-      { title: "Bounded parsing", body: "Parser input is bounded at 200 levels of nesting by default, with configurable recovery, so hostile input cannot exhaust the stack." },
+      { title: "Bounded parsing", body: "Nested blocks and expressions are bounded at 200 levels by default, with configurable recovery. Chains of else if are not covered by that limit." },
       { title: "Validated bytecode files", body: "build and exec use versioned .kbc files that are validated, including truncated and corrupt files." },
       { title: "A distinctive pipe operator", body: "5 |> double |> print, alongside floats, arrays and C-style for loops." },
     ],
     security: [
-      ["Deeply nested input crashes the parser", "Nesting limit with recovery; the parser is fuzz-tested"],
+      ["Deeply nested input crashes the parser", "Nesting limit for blocks and expressions, tested with 5,000 nested parentheses and 20,000 nested blocks. else if chains bypass it"],
       ["Corrupt or truncated bytecode", "Versioned .kbc format checked before execution"],
     ],
     implementation: [
       "int, bool, string, unit and float values; functions, recursion, arrays and the |> operator.",
       "tokens, ast, disasm, check, build, exec and run commands, plus a VM --trace mode.",
-      "Debug, Release and ASan/UBSan test suites with CMake and CTest; doctest unit tests.",
+      "Debug, Release and ASan/UBSan test suites with CMake and CTest; doctest unit tests; a stress test with fixed and generated inputs, all the same on every run.",
     ],
     challenges: [
       { title: "A fresh clone failed self-review", body: "The first fresh-clone verification found that a self-review script required a generated file that a clone does not contain; the root fix made it require the tracked package script instead." },
     ],
     limits: [
-      "Stretch goals (REPL, records, closures, modules, optimiser, C backend) were not started.",
+      "Known bug: else if is rejected with a syntax error; a nested if inside else works. A chain of 20,000 of them crashed the compiler when tested on 25 December 2026.",
+      "Not implemented: random-input fuzzing. The test named fuzz runs a fixed set of cases.",
+      "Not implemented: stretch goals (REPL, records, closures, modules, optimiser, C backend).",
       "A team project: the language and compiler were built by a student team.",
     ],
     evidence: [
@@ -542,20 +558,22 @@ export const PROJECTS = [
       flow: ["system", "python", "ruby", "standalone", "repos", "windows", "powershell", "verify"],
     },
     decisions: [
-      { title: "Checksums on request", body: "--require-checksums refuses every binary or archive without a published SHA-256; such tools are skipped and reported as failed." },
+      { title: "Checksums on request", body: "By default a published SHA-256 is verified where one exists; otherwise the hash is only recorded, with a warning. --require-checksums skips release binaries and archives that have no published hash. It does not cover everything: see the limits." },
       { title: "A setup script, not a scanner", body: "It does not ask for domain credentials, test targets or run the Windows binaries it downloads." },
     ],
     security: [
-      ["Tampered downloads", "Optional mode that requires a published SHA-256 for every binary"],
+      ["Tampered downloads", "HTTPS only; published SHA-256 verified where there is one; an optional mode skips release files without one"],
       ["Running everything as root", "Run as a regular user with sudo; the script asks for confirmation first"],
     ],
     implementation: [
       "Phase selection, --skip-system for reruns and a verify phase.",
-      "PATH configuration written to its own file under ~/.config.",
+      "PATH configuration in its own file under ~/.config, loaded by one line added to .bashrc, .zshrc and .profile (with a backup).",
     ],
     challenges: [],
     limits: [
-      "Tested on an existing Arch Linux system on x86_64 only; Debian, Fedora and other package paths are implemented but untested.",
+      "Not covered by --require-checksums: PetitPotam.exe (fetched at a recorded commit) and the GhostPack and SharpCollection repositories of compiled .exe files.",
+      "Not covered by --require-checksums: Python and Ruby packages and cloned script repositories, which rely on their package index or Git over HTTPS.",
+      "Not tested: anything but an existing Arch Linux system on x86_64; Debian, Fedora and other package paths are implemented.",
       "On Arch, installation includes a full system upgrade.",
     ],
     evidence: [],
@@ -567,7 +585,7 @@ export const PROJECTS = [
     group: "systems",
     repo: "https://github.com/f4zzie/reconx",
     summary:
-      "A fork of fireb3nder's open-source reconnaissance companion for CTF and lab work. My changes classify FFUF results to stop false positives, make dependency checks read-only, and add CI.",
+      "A fork of fireb3nder's open-source reconnaissance companion for CTF and lab work. My changes classify FFUF results to reduce false positives, make dependency checks read-only, and add CI.",
     stack: ["Python", "nmap", "httpx", "ffuf"],
     status: "Contribution on a fork; the original project and its licence belong to fireb3nder.",
     statusState: "contribution",
@@ -576,7 +594,7 @@ export const PROJECTS = [
     problem:
       "ReconX chains nmap, httpx and ffuf against a lab target and correlates the results. Directory enumeration reported soft 404s and wildcard responses as discovered endpoints, and the dependency check silently installed packages and downloaded wordlists.",
     objectives: [
-      "Never promote a 404, soft 404 or wildcard response to a confirmed endpoint.",
+      "Keep 404s, soft 404s and wildcard responses from being reported as confirmed endpoints.",
       "Never install anything without the user asking.",
     ],
     architecture: {
@@ -597,6 +615,7 @@ export const PROJECTS = [
     ],
     challenges: [],
     limits: [
+      "Partly effective: ordinary ffuf output has no response body, so a response that matches the baseline only by size is listed as inconclusive, not removed.",
       "The original project is by fireb3nder (MIT licence); only the changes listed here are mine.",
     ],
     evidence: [

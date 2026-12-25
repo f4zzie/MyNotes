@@ -17,7 +17,7 @@ A User logged in successful message.
 Sorting in Ascending we should get the sequence of steps that led to this:
 ![Image](/images/Pasted_image_20251221231647.png)
 
-USERNAME: Elf67
-PASSWORD: snowball
+USERNAME: [redacted]
+PASSWORD: [redacted] (together these two values form the flag)
 
 The flag is finally: csd{REDACTED}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE } from "../src/lib/site.mjs";
@@ -8,7 +8,8 @@ import { isFieldManualId, tagListings } from "../src/lib/publish.mjs";
 import { normalizeSearch } from "../src/lib/search.mjs";
 import { checkLinks, htmlFiles, resolvePage } from "./check-links.mjs";
 import { baseline, loadPublishedSources } from "./publication.mjs";
-import { findFlags } from "./flags.mjs";
+import { findFlags, findHiddenFlags, findHiddenFlagsInHtml } from "./flags.mjs";
+import { checkBuiltAssets, loadAssets } from "./assets.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sorted = (values) => [...values].sort();
@@ -23,10 +24,27 @@ function attributes(tag) {
     .map((match) => [match[1].toLowerCase(), decode(match[2] ?? match[3])]));
 }
 
+const jsonStrings = (value) => (typeof value === "string" ? [value]
+  : value && typeof value === "object" ? Object.values(value).flatMap(jsonStrings) : []);
+
+// Every text file the build produced, read the way its readers would: pages with their
+// markup removed, data files by string value, scripts and styles as they are.
+export function hiddenFlagsInOutput(distDir) {
+  return readdirSync(distDir, { recursive: true }).map(String)
+    .filter((path) => /\.(?:html|xml|svg|json|js|css|txt)$/.test(path))
+    .flatMap((path) => {
+      const text = readFileSync(join(distDir, path), "utf8");
+      if (/\.(?:html|xml|svg)$/.test(path)) return findHiddenFlagsInHtml(text).map((hit) => `${path} (${hit.kind})`);
+      if (path.endsWith(".json")) return findHiddenFlags(jsonStrings(JSON.parse(text)).join("\n")).map((hit) => `${path} (${hit.kind})`);
+      return findHiddenFlags(text).filter((hit) => hit.kind !== "partial").map((hit) => `${path} (${hit.kind})`);
+    });
+}
+
 export function checkPublication(distDir, options = {}) {
   const reference = options.baseline || baseline;
   const sources = options.sources || loadPublishedSources(join(here, "..", "..", "pending"));
   const origin = options.origin || SITE.url;
+  const approvedAssets = options.assets || loadAssets();
   const errors = [];
   let checks = 0;
   let assets = 0;
@@ -56,6 +74,9 @@ export function checkPublication(distDir, options = {}) {
       .filter((file) => findFlags(readFileSync(file, "utf8")).length)
       .map((file) => relative(distDir, file));
     assert.deepEqual(leaked, [], "redact flags in the source notes before publishing");
+  });
+  verify("no recoverable flags (encoded, reversed, split, partial or decryptable) in any generated file", () => {
+    assert.deepEqual([...new Set(hiddenFlagsInOutput(distDir))], [], "redact these in the source notes; run npm test for the line numbers");
   });
   verify("exact generated detail routes", () => {
     const detailIds = files.map((file) => relative(distDir, file).replace(/\\/g, "/"))
@@ -163,6 +184,7 @@ export function checkPublication(distDir, options = {}) {
     }
   });
 
+  const usedAssets = new Set();
   const ids = new Map();
   for (const file of files) {
     const page = readFileSync(file, "utf8");
@@ -174,6 +196,7 @@ export function checkPublication(distDir, options = {}) {
       for (const raw of urls) {
         const url = new URL(raw, `${origin}${from}`);
         if (url.origin !== origin) continue;
+        usedAssets.add(decodeURIComponent(url.pathname.slice(1)));
         assets++;
         verify(`internal URL: ${from} -> ${raw}`, () => {
           const target = resolvePage(distDir, url.pathname);
@@ -187,6 +210,9 @@ export function checkPublication(distDir, options = {}) {
     }
   }
 
+  verify("only approved images and binary files are published", () => {
+    assert.deepEqual(checkBuiltAssets(distDir, approvedAssets, usedAssets), []);
+  });
   verify("no leaked vault wikilinks", () => {
     const links = checkLinks(distDir);
     assert.deepEqual(links.literalWikilinks, []);

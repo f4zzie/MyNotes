@@ -44,8 +44,8 @@ Found:
 ```bash
 python3 - << 'PY'
 from cryptography.fernet import Fernet
-key=b'cGljb0NURnt5b3UncmUgb24gdGhlIHJpZ2h0IHRyYX0='
-tok=b'gAAAAABmfRjwFKUB-X3GBBqaN1tZYcPg5oLJVJ5XQHFogEgcRSxSis1e4qwicAKohmjqaD-QG8DIN5ie3uijCVAe3xiYmoEHlxATWUP3DC97R00Cgkw4f3HZKsP5xHewOqVPH8ap9FbE'
+key=b'<Fernet key from the extension>'
+tok=b'<ciphertext token from the extension>'
 print(Fernet(key).decrypt(tok).decode())
 PY
 ```

@@ -161,7 +161,7 @@ Expected output (the interesting line):
 
 ```
 Test pressing
-eJwrTkxLLkmrNjRKSko2NUzRNTcxNdA1MUk2001MM07T...
+eJw[redacted]...
 withdrawn
 ```
 
@@ -184,7 +184,7 @@ strings -t x library.db-wal | grep eJw
 Expected output:
 
 ```
-<offset>  eJwrTkxLLkmrNjRKSko2NUzRNTcxNdA1MUk2001MM07T...
+<offset>  eJw[redacted]...
 ```
 
 > ⚠️ **Gotcha we hit:** the *same* `eJw...` token also appears inside `library.db`, but there
@@ -198,7 +198,7 @@ What/why: strip the Base64 layer to get the raw compressed bytes. Copy the full 
 string from Step 1 into the command below (no spaces, no trailing dots):
 
 ```
-echo 'eJwrTkxLLkmrNjRKSko2NUzRNTcxNdA1MUk2001MM07T...' | base64 -d > receipt.zlib
+echo '<the full eJw... string>' | base64 -d > receipt.zlib
 ```
 
 Expected output: no screen output, but a new file `receipt.zlib` appears. Check it:
@@ -273,7 +273,7 @@ deleted chat messages and overwritten records exactly this way — and defenders
   `sqlite3 library.db .dump`, the WAL was gone and we had to **re-extract from the zip**.
   Always copy (or re-unzip) first and treat the files as read-only.
 - **Decoding the `eJw...` copy found in `library.db` instead of the WAL.** That copy is
-  **truncated at the page boundary**, so you only recover `safctf{12bbc51d-7450-44c6-af3f`
+  **truncated at the page boundary**, so you only recover the start of the flag
   and then a confusing error. The full stream is in `library.db-wal`.
 - **Trusting `.dump` as "the whole truth."** `.dump` shows the *committed* state
   (`withdrawn`), not the historical row versions sitting in the log. The data you want is

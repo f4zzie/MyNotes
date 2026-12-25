@@ -46,7 +46,7 @@ Exploit script
 node - <<'NODE'
 const { ethers } = require('/tmp/node_modules/ethers');
 const rpc = 'http://lonely-island.picoctf.net:62620';
-const pk = '0xc3eeb0fddf58a623f9036b6e6d15a2111018cf938ff42a1bb09af4af87a314a5';
+const pk = '0x<player private key>';
 const contract = '0x6D8da4B12D658a36909ec1C75F81E54B8DB4eBf9';
 const player = '0xECd115dC14231719f96d08c648476F3128F49C81';
 

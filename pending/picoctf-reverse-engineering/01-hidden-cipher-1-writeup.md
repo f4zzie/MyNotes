@@ -52,13 +52,13 @@ nc candy-mountain.picoctf.net 61607
 ```
 
 Captured ciphertext hex:
-- `235a201d702015483b1d412b265d3313501f0c072d135f0d2002302d01156a57224306172e`
+- `[redacted: decrypts to the flag]`
 
 ## 4) Decrypt
 
 ```bash
 python3 - << 'PY'
-ct = bytes.fromhex('235a201d702015483b1d412b265d3313501f0c072d135f0d2002302d01156a57224306172e')
+ct = bytes.fromhex('<ciphertext from the service>')
 key = b'S3Cr3t'
 pt = bytes([b ^ key[i % len(key)] for i, b in enumerate(ct)])
 print(pt.decode())

@@ -1,34 +1,38 @@
 /**
- * Copies the vault's images into public/images so /images/<name> resolves.
- * Sources: ../images (main), and any stray "Pasted image *.png" at repo root.
+ * Copies the vault's approved images into public/images so /images/<name> resolves.
+ * Sources: ../images and "Pasted image *.png" at the repo root (spaces become underscores).
+ * Only files listed in published-assets.json are copied; see scripts/assets.mjs.
  * Runs on predev/prebuild.
  */
-import { cpSync, existsSync, mkdirSync, readdirSync, copyFileSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkSources, loadAssets, vaultImages } from "./assets.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = join(here, "..", ".."); // site-astro/scripts -> repo root
 const dest = join(here, "..", "public", "images");
+const assets = loadAssets();
+const images = vaultImages();
 
-mkdirSync(dest, { recursive: true });
-
-// 1) main images/ folder
-const mainImages = join(repoRoot, "images");
-if (existsSync(mainImages)) {
-  cpSync(mainImages, dest, { recursive: true });
+const errors = checkSources(images, assets);
+if (errors.length) {
+  for (const error of errors) console.error(`[sync-images] ${error}`);
+  process.exit(1);
 }
 
-// 2) stray root-level "Pasted image *.png" -> normalise spaces to underscores
-for (const f of readdirSync(repoRoot)) {
-  if (/^Pasted image .*\.(png|jpe?g|gif|webp)$/i.test(f)) {
-    copyFileSync(join(repoRoot, f), join(dest, f.replace(/ /g, "_")));
-  }
+// public/images is generated (and git-ignored), so an image that lost its approval goes too.
+rmSync(dest, { recursive: true, force: true });
+const approved = [...images].filter(([path]) => path in assets.approved);
+for (const [path, file] of approved) {
+  const to = join(dest, path.slice("images/".length));
+  mkdirSync(dirname(to), { recursive: true });
+  copyFileSync(file, to);
 }
+console.log(`[sync-images] ${approved.length} approved images copied to public/images`);
+const held = [...images.keys()].filter((path) => !(path in assets.approved));
+if (held.length) console.log(`[sync-images] not published, never approved: ${held.join(", ")}`);
 
-console.log("[sync-images] images synced to public/images");
-
-// 3) rasterise the branded OG card (og-default.svg -> og-default.png).
+// Rasterise the branded OG card (og-default.svg -> og-default.png).
 // Social scrapers (Slack, X, Discord, iMessage) need a raster image; SITE.ogImage
 // points at /og-default.png. Best-effort: if sharp is unavailable, we fall back
 // silently and the SVG still ships.

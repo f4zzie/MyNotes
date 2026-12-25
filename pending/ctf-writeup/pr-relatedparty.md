@@ -154,7 +154,7 @@ Verified: `m³ ≡ C1 (mod N)` and `(m+a)³ ≡ C2 (mod N)` ✓
 3. **Documenting security parameters publicly** (the "regional offsets") — when
    the scheme is flawed — gives attackers the last missing piece. Here the
    offset `a` was right in the source.
-4. The flag's own name says it: *frankl1n_r31t3r_r3l4t3d_m3ss4g3s*.
+4. The flag's own text names the attack.
 
 ---
 

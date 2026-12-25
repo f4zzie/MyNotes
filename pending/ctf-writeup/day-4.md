@@ -30,7 +30,7 @@ From the strings output we get several things:
 	6. "Jingle laughs. Wrong credential length!" - Length validation failure
 	7. "Welcome to the mainframe, Operative. Jingle owes the elves a round." - Success message
 	8. "Access Denied. Jingle smirks." - Content validation failure
-	9. Encoded strings: "!1&9s,6r", "/vs,$0v/q?", "9*3$\"" - Likely encrypted data
+	9. Encoded strings: "[redacted]", "[redacted]", "9*3$\"" - Likely encrypted data
 
 Key Functions Detected:
 - ptrace - Anti-debugging system call
@@ -290,13 +290,13 @@ objdump -s -j .rodata day4 | grep -A 10 2110
 
 
 Output:
-2110 21312639 732c3672 1d362a71 1d2f7673  !1&9s,6r.6*q./vs
-2120 2c243076 2f713f                      ,$0v/q?
+2110 [16 bytes redacted: the encoded access code]
+2120 [7 bytes redacted]
 
 
 Hex Data Extraction:
-- Address 0x2110: 21 31 26 39 73 2c 36 72 1d 36 2a 71 1d 2f 76 73
-- Address 0x2120: 2c 24 30 76 2f 71 3f
+- Address 0x2110: [16 bytes redacted]
+- Address 0x2120: [7 bytes redacted]
 - Total: 23 bytes (exactly matching the required input length)
 
 ### Step 11: Decryption Algorithm Implementation
@@ -305,7 +305,7 @@ I implemented the reverse of the validation algorithm:
 
 python
 # Reference string from binary
-ref_hex = "21312639732c36721d362a711d2f76732c243076" + "2f713f"
+ref_hex = "<the 23 redacted bytes>"
 ref_bytes = bytes.fromhex(ref_hex)
 
 print(f"Reference length: {len(ref_bytes)}")  # Verify 23 bytes

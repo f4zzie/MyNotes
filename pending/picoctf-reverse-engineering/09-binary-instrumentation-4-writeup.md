@@ -81,7 +81,7 @@ Result:
 ## 6) Extract behavior clues from inner executable
 
 ```bash
-strings -n 5 inner.exe | rg -n "192\.168\.29\.25|9867|Enter the key|key9e60dee4|Congratulations|flagParts|lstrcmpA|cGljb0NURnt|uM3R3MHJrXz|FzXzRQMXNfN|FNfVzMxMV85|ZTYwZGVlNH0K" -i
+strings -n 5 inner.exe | rg -n "192\.168\.29\.25|9867|Enter the key|key9e60dee4|Congratulations|flagParts|lstrcmpA|<fragment 1>|<fragment 2>|<fragment 3>|<fragment 4>|<fragment 5>" -i
 ```
 
 Recovered strings include:
@@ -90,11 +90,11 @@ Recovered strings include:
 - `key9e60dee4`
 - `Congratulations! Here's your flag:`
 - Base64 fragments:
-- `cGljb0NURnt`
-- `uM3R3MHJrXz`
-- `FzXzRQMXNfN`
-- `FNfVzMxMV85`
-- `ZTYwZGVlNH0K`
+- `<fragment 1>`
+- `<fragment 2>`
+- `<fragment 3>`
+- `<fragment 4>`
+- `<fragment 5>`
 
 ## 7) Confirm compare logic in disassembly
 
@@ -115,7 +115,7 @@ Main flow:
 Concatenate fragments first:
 
 ```text
-cGljb0NURntuM3R3MHJrXzFzXzRQMXNfNFNfVzMxMV85ZTYwZGVlNH0K
+<fragment 1><fragment 2><fragment 3><fragment 4><fragment 5>
 ```
 
 Decode:
@@ -123,7 +123,7 @@ Decode:
 ```bash
 python3 - << 'PY'
 import base64
-s = 'cGljb0NURntuM3R3MHJrXzFzXzRQMXNfNFNfVzMxMV85ZTYwZGVlNH0K'
+s = '<the joined fragments>'
 print(base64.b64decode(s).decode())
 PY
 ```
