@@ -20,18 +20,10 @@ import VisitorTracker from "../components/VisitorTracker.astro";
 const { seo = {}, progress = false } = Astro.props;
 ---
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- no-flash theme: apply the saved theme before first paint; dark is the default -->
-    <script is:inline>
-      (function () {
-        var t = "dark";
-        try { var s = localStorage.getItem("theme"); if (s === "light" || s === "dark") t = s; } catch (e) {}
-        document.documentElement.setAttribute("data-theme", t);
-      })();
-    </script>
     <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={plexUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" href="/favicon.png" />
