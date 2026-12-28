@@ -78,7 +78,7 @@ Screenshots live in `images/` and are embedded as `![[filename.png|Descriptive a
 copies the images a published note uses into the site.
 
 The design system is code, not a document: colour, type, spacing and layout tokens are CSS variables
-at the top of `site/src/styles/global.css` (dark and light themes), and the shared components are in
+at the top of `site/src/styles/global.css` (the site always uses the light palette), and the shared components are in
 `site/src/components/`. Profile facts and achievement counts are in `site/src/lib/profile.mjs`; a CV
 appears on the About page only if `site/public/cv.pdf` exists.
 

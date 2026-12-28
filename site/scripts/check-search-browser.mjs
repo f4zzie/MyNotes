@@ -362,6 +362,26 @@ async function main() {
     }
   });
 
+  await run("the site is always light, even for a visitor who had saved the dark theme", async () => {
+    try {
+      await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] }, session);
+      await visit("/", "#menu-toggle");
+      await evaluate("localStorage.setItem('theme', 'dark')");
+      for (const path of ["/", "/projects/", "/writeups/"]) {
+        await visit(path, "#menu-toggle");
+        assert.deepEqual(await evaluate(`({
+          scheme: getComputedStyle(document.documentElement).colorScheme,
+          page: getComputedStyle(document.body).backgroundColor,
+          bar: document.querySelector('meta[name="theme-color"]').content,
+          toggles: document.querySelectorAll('[class*="theme-toggle"], [aria-label*="theme" i]').length,
+        })`), { scheme: "light", page: "rgb(243, 240, 232)", bar: "#f3f0e8", toggles: 0 }, path);
+      }
+    } finally {
+      await evaluate("localStorage.removeItem('theme')");
+      await call("Emulation.setEmulatedMedia", { features: [] }, session);
+    }
+  });
+
   const KEYS = { Tab: 9, Enter: 13, Escape: 27 };
   const press = async (key, shift = false) => {
     const event = { key, code: key, windowsVirtualKeyCode: KEYS[key], modifiers: shift ? 8 : 0 };

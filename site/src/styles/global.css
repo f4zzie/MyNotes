@@ -9,9 +9,9 @@
     mono     IBM Plex Mono, for commands, metadata, paths and labels
 
   Colour is one charcoal/paper pair with a single signal green. Every colour is a
-  semantic token below, so a component never names a hex value and both themes come
-  from the same rules. Code blocks stay dark in both themes because Shiki renders a
-  dark theme.
+  semantic token below, so a component never names a hex value. The site is always light:
+  Base.astro sets data-theme="light" and nothing changes it. The dark palette is kept but
+  unused. Code blocks are dark because Shiki renders a dark theme.
 */
 
 /* ==================== TOKENS ==================== */
@@ -223,9 +223,6 @@ kbd {
   font-family: var(--font-mono-stack); font-size: .7rem; padding: .1rem .35rem; border: 1px solid var(--rule-strong);
   border-bottom-width: 2px; border-radius: 3px; color: var(--ink-3); background: var(--bg);
 }
-.theme-toggle .sun { display: none; }
-:root[data-theme="light"] .theme-toggle .sun { display: block; }
-:root[data-theme="light"] .theme-toggle .moon { display: none; }
 @media (min-width: 960px) { .menu-toggle { display: none; } }
 
 /* Hangs below the sticky header, so it may use the rest of the screen and no more: on short

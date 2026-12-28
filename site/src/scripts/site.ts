@@ -4,25 +4,6 @@ import { filterSearchIndex, normalizeSearch, parseSearchQuery } from "../lib/sea
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- theme ---------- */
-function setTheme(theme: "light" | "dark") {
-  document.documentElement.setAttribute("data-theme", theme);
-  try { localStorage.setItem("theme", theme); } catch { /* storage blocked: theme lasts for this page */ }
-  syncThemeButton();
-}
-function syncThemeButton() {
-  const button = document.getElementById("theme-toggle");
-  if (!button) return;
-  const light = document.documentElement.getAttribute("data-theme") === "light";
-  button.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", light ? "#f3f0e8" : "#121311");
-}
-document.getElementById("theme-toggle")?.addEventListener("click", () => {
-  setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
-});
-syncThemeButton();
-
 /* ---------- mobile navigation ---------- */
 const menuButton = document.getElementById("menu-toggle");
 const mobileNav = document.getElementById("mobile-nav");
