@@ -79,9 +79,15 @@ export function checkPublication(distDir, options = {}) {
     assert.deepEqual([...new Set(hiddenFlagsInOutput(distDir))], [], "redact these in the source notes; run npm test for the line numbers");
   });
   verify("exact generated detail routes", () => {
-    const detailIds = files.map((file) => relative(distDir, file).replace(/\\/g, "/"))
-      .filter((path) => path.startsWith("notes/") && path !== "notes/index.html")
-      .map((path) => path.replace(/^notes\//, "").replace(/\/index\.html$/, ""));
+    // Redirect stubs from the AutoRpt restructure also live under notes/; they carry a
+    // meta refresh and no article, so exclude them from the real detail-route set.
+    const isRedirectHtml = (file) => /http-equiv=["']?refresh/i.test(readFileSync(file, "utf8"));
+    const detailIds = files
+      .filter((file) => {
+        const path = relative(distDir, file).replace(/\\/g, "/");
+        return path.startsWith("notes/") && path !== "notes/index.html" && !isRedirectHtml(file);
+      })
+      .map((file) => relative(distDir, file).replace(/\\/g, "/").replace(/^notes\//, "").replace(/\/index\.html$/, ""));
     assert.deepEqual(sorted(detailIds), reference.publishedIds);
   });
 
@@ -170,7 +176,12 @@ export function checkPublication(distDir, options = {}) {
 
   verify("Active's original redacted screenshots survive the build", () => {
     if (!reference.activeImages.length) return;
-    const page = html("/notes/htb-writeup/active/");
+    // Find whichever published note actually carries the htb-active screenshots,
+    // so the guard does not depend on the note's folder path.
+    const firstSrc = reference.activeImages[0].src;
+    const page = sources.map((source) => html(noteUrl(source.id)))
+      .find((candidate) => candidate.includes(`src="${firstSrc}"`));
+    assert.ok(page, "Active's screenshot page not found among published notes");
     const images = [...page.matchAll(/<img\b[^>]*>/gi)].map((match) => attributes(match[0]))
       .filter((image) => image.src?.startsWith("/images/htb-active-"));
     assert.deepEqual(images.map((image) => image.src), reference.activeImages.map((image) => image.src));
