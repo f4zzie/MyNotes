@@ -90,10 +90,8 @@ GitHub Pages through [deploy-site.yml](.github/workflows/deploy-site.yml).
 ```
 pending/            notes that the site builds from
   field-manual/     CPTS-style reference notes (/notes)
-  htb-writeup/      Hack The Box writeups
-  ctf-writeup/      CTF event writeups
-  malware-analysis/ static-analysis notes
-  binary-exploitation/, picoctf-*/, reverse-engineering/
+  writeups/         htb/, ctf/, imbank/ and picoctf/
+  reference/        binary-exploitation/, malware-analysis/, reverse-engineering/, resources/
 safaricomCTF/       team writeups, not published to the site
 images/             screenshots used by notes
 site/               Astro site, tests and build checks

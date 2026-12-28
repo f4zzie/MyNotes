@@ -64,7 +64,7 @@ test("all field-manual pages remain explicitly published archive notes", () => {
 });
 
 test("Active retains all 19 original redacted screenshots and their exact bytes", () => {
-  const active = sources.find((note) => note.id === "htb-writeup/active");
+  const active = sources.find((note) => note.id === "writeups/htb/active");
   const images = [...active.body.matchAll(/!\[\[([^\]|]+)/g)]
     .map((match) => `/images/${encodeURIComponent(match[1].split("/").at(-1))}`);
   assert.equal(baseline.activeImages.length, 19);

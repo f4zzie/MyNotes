@@ -8,6 +8,7 @@ import { slug as githubSlug } from "github-slugger";
 import { remarkWikilinkImages } from "./src/plugins/remark-wikilink-images.mjs";
 import { remarkWikilinks } from "./src/plugins/remark-wikilinks.mjs";
 import { rehypeTaskLabels } from "./src/plugins/rehype-task-labels.mjs";
+import noteRedirects from "./astro-redirects.mjs";
 
 // note folder -> slug -> mtime, scanned once at config load for sitemap lastmod
 // (notes carry no `date:` field, so the file's modified time is the best signal)
@@ -31,6 +32,7 @@ try { scan(CONTENT_ROOT); } catch { /* content missing: build will fail anyway *
 export default defineConfig({
   site: "https://f4zzie.dev",
   trailingSlash: "ignore",
+  redirects: noteRedirects,
   integrations: [
     sitemap({
       serialize(item) {
